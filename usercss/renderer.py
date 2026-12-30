@@ -5,11 +5,13 @@ from math import isfinite
 import re
 from typing import Optional, Union
 
+Weight = Union[int, tuple[int, int]]
+
 
 @dataclass(frozen=True)
 class FontFace:
     local: tuple[str, ...]
-    weight: Union[int, tuple[int, int]] = 400
+    weight: Weight = 400
     italic: bool = False
     size_adjust: Optional[float] = None
     variations: tuple[tuple[str, float], ...] = ()
@@ -30,6 +32,12 @@ class FontStack:
 
 
 @dataclass(frozen=True)
+class ChineseStack:
+    primary: Optional[FontFamily] = None  # None uses the regional SYSong faces directly.
+    code: Optional[FontFamily] = None
+
+
+@dataclass(frozen=True)
 class ProseStack:
     text: str
     code_fallback: str
@@ -42,7 +50,7 @@ class ProseStack:
 class FontProfile:
     key: str
     label: str
-    stack: Union[FontStack, ProseStack]
+    stack: Union[FontStack, ChineseStack, ProseStack]
 
 
 @dataclass(frozen=True)
@@ -128,7 +136,7 @@ def render_family(family: FontFamily) -> str:
 
 
 def profile_css(axis: str, profile: FontProfile, *, preview: bool = False,
-                use_mincho: bool = True) -> tuple[list[FontFamily], str]:
+                serif_code: bool = True) -> tuple[list[FontFamily], str]:
     """Build a single selection. Preview scopes each choice to its own radio button."""
     key = f"{axis}-{profile.key}"
     root = f":root:has(#{key}:checked)" if preview else ":root"
@@ -144,12 +152,23 @@ def profile_css(axis: str, profile: FontProfile, *, preview: bool = False,
     if isinstance(stack, FontStack):
         names = ", ".join([register(stack.family), *map(quote, stack.fallbacks)])
         declarations = [f"--hg-font-{axis}: {names};"]
-        if use_mincho and stack.code is not None:
+        if serif_code and stack.code is not None:
             declarations.append(f"--hg-code-mincho: {register(stack.code)};")
+        return families, root + " { " + " ".join(declarations) + " }"
+
+    if isinstance(stack, ChineseStack):
+        # Each optional prefix includes its separator before the regional fallback.
+        primary = register(stack.primary) + "," if stack.primary else ""
+        declarations = [f"--hg-font-{axis}: {primary};"]
+        if serif_code:
+            code = register(stack.code) + "," if stack.code else ""
+            declarations.append(f"--hg-code-{axis}: {code};")
         return families, root + " { " + " ".join(declarations) + " }"
 
     # Re-evaluate inherited font variables at each language and heading boundary.
     sc, tc = register(stack.sc), register(stack.tc)
+    if stack.ja is None:
+        sc, tc = "var(--hg-code-zh) " + sc, "var(--hg-code-zh) " + tc
     ja = register(stack.ja) if stack.ja else "var(--hg-code-mincho)"
     return families, f"""{root} {{
     --hg-code-sc: {sc};
@@ -173,12 +192,12 @@ def render(config: BuildConfig, selected: dict[str, FontProfile], style: str, *,
         raise ValueError(f"样式与矩阵维度不一致：{sorted(selected.keys() ^ used_axes)}")
     families = list(config.common)
     variables = []
-    use_mincho = any(isinstance(p.stack, ProseStack) and p.stack.ja is None for p in selected.values())
+    serif_code = any(isinstance(p.stack, ProseStack) and p.stack.ja is None for p in selected.values())
     for axis in config.axes:
         profile = selected[axis.key]
         if profile not in axis.options:
             raise ValueError(f"{axis.label} 选项无效")
-        faces, rules = profile_css(axis.key, profile, use_mincho=use_mincho)
+        faces, rules = profile_css(axis.key, profile, serif_code=serif_code)
         families.extend(faces)
         variables.append(rules)
 

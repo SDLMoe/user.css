@@ -2,7 +2,9 @@
 
 from dataclasses import replace
 
-from .renderer import BuildConfig, FontFace, FontFamily, FontProfile, FontStack, MatrixAxis, ProseStack
+from .renderer import (
+    BuildConfig, ChineseStack, FontFace, FontFamily, FontProfile, FontStack, MatrixAxis, ProseStack, Weight,
+)
 
 # Exclude ASCII digits, spaces and punctuation from all three emoji faces.
 EMOJI = (
@@ -85,10 +87,14 @@ def code_family(region: str, family: FontFamily) -> FontFamily:
 SONG_SC = song("SC", "Text", "AR SYSongG30 Text H32")
 SONG_TC = song("TC", "Text", "AR SYSongU30 Text H32")
 
+TIMES = ("TimesNewRomanPSMT", "Times New Roman")
+TIMES_ITALIC = ("TimesNewRomanPS-ItalicMT", "Times New Roman Italic")
+CYRILLIC = ("U+0400-04FF",)
+
 GARAMOND = (
     # 仅声明常规字重，让浏览器分别从正体和斜体合成粗体。
-    FontFace(("RoGaramond-Book", "RoGaramond Book", "Georgia"), 400),
-    FontFace(("RoGaramond-BookItalic", "RoGaramond Book Italic", "Georgia-Italic", "Georgia Italic"),
+    FontFace(("RoGaramond-Book", "RoGaramond Book", *TIMES), 400),
+    FontFace(("RoGaramond-BookItalic", "RoGaramond Book Italic", *TIMES_ITALIC),
              400, italic=True),
 )
 
@@ -100,6 +106,18 @@ COMMON = (
     FontFamily("HG Serif Wide", TSUKU, WIDE),
     FontFamily("HG Serif Latin", GARAMOND, LATIN),
     FontFamily("HG Serif Western", GARAMOND, WESTERN),
+    FontFamily("HG Cyrillic Georgia", (
+        FontFace(("Georgia",)),
+        FontFace(("Georgia-Italic", "Georgia Italic"), italic=True),
+        FontFace(("Georgia-Bold", "Georgia Bold"), 700),
+        FontFace(("Georgia-BoldItalic", "Georgia Bold Italic"), 700, italic=True),
+    ), CYRILLIC),
+    FontFamily("HG Cyrillic Times", (
+        FontFace(TIMES),
+        FontFace(TIMES_ITALIC, italic=True),
+        FontFace(("TimesNewRomanPS-BoldMT", "Times New Roman Bold"), 700),
+        FontFace(("TimesNewRomanPS-BoldItalicMT", "Times New Roman Bold Italic"), 700, italic=True),
+    ), CYRILLIC),
     SONG_SC,
     song("SC", "H16", "AR SYSongGB Display H16"),
     song("SC", "H32", "AR SYSongGB Display H32"),
@@ -132,8 +150,26 @@ def mincho(key: str, label: str, faces: tuple[FontFace, ...], fallback: str) -> 
     return FontProfile(key, label, FontStack(family, (fallback,), code_family("Mincho", family)))
 
 
+def founder(ps: str, family: str, weights: tuple[tuple[Weight, str], ...]) -> ChineseStack:
+    faces = tuple(
+        FontFace((f"FZFW-{ps}-{suffix}--GB1-0", f"FZFW {family} {suffix}"), weight)
+        for weight, suffix in weights
+    )
+    primary = FontFamily("HG Serif ZH", faces)
+    return ChineseStack(primary, code_family("ZH", primary))
+
+
 BERKELEY = ("BerkeleyMonoVF-Regular", "Berkeley Mono VF Regular")
 MATRIX = (
+    MatrixAxis("zh", "中文衬线字体", (
+        FontProfile("sysong", "文鼎书苑宋", ChineseStack()),
+        FontProfile("fzzhuzi", "方正筑紫明朝", founder("ZhuZiMinchoS", "ZhuZi MinchoS", (
+            (300, "L"), (400, "R"), (500, "M"), (600, "D"), (700, "B"), (800, "E"), (900, "H"),
+        ))),
+        FontProfile("fzzhuziold", "方正筑紫 A 老明朝", founder("ZhuZiAOldMin", "ZhuZi A Old Mincho", (
+            (300, "L"), (400, "R"), ((500, 600), "M"), (700, "D"), (800, "B"), (900, "E"),
+        ))),
+    )),
     MatrixAxis("ja", "日文衬线字体", (
         mincho("tsukumin", "筑紫明朝", TSUKU, "FOT-TsukuMin Pr6N"),
         mincho("honmincho", "本明朝", HON, "Ro Hon Mincho Pr5N"),

@@ -9,16 +9,31 @@ from usercss.fonts import CONFIG
 from usercss.renderer import FontProfile, MatrixAxis, render
 
 
-def choose(axis: MatrixAxis) -> FontProfile:
-    options = {str(i): option for i, option in enumerate(axis.options, 1)}
-    print(axis.label)
-    for key, option in options.items():
-        print(f"  [{key}] {option.label}")
+def choose(axes: tuple[MatrixAxis, ...]) -> dict[str, FontProfile]:
+    menus = {}
+    for axis in axes:
+        options = {str(i): option for i, option in enumerate(axis.options, 1)}
+        menus[axis.key] = options
+        print(axis.label)
+        for key, option in options.items():
+            print(f"  [{key}] {option.label}")
+
     while True:
-        answer = input("请选择编号 > ").strip()
-        if answer in options:
-            return options[answer]
-        print("请输入菜单中的编号。", file=sys.stderr)
+        answers = input(f"按顺序输入 {len(axes)} 个编号（可用空格分隔）> ").split()
+        if len(answers) == 1 and len(axes) > 1:
+            answers = list(answers[0])
+        if len(answers) != len(axes):
+            print(f"需要 {len(axes)} 个编号，请重新输入整行。", file=sys.stderr)
+            continue
+        selected = {}
+        for axis, answer in zip(axes, answers):
+            options = menus[axis.key]
+            if answer not in options:
+                print(f"{axis.label}的编号应为 1–{len(options)}，请重新输入整行。", file=sys.stderr)
+                break
+            selected[axis.key] = options[answer]
+        else:
+            return selected
 
 
 def main() -> int:
@@ -46,7 +61,7 @@ def main() -> int:
             for axis in CONFIG.axes
         }
     else:
-        selected = {axis.key: choose(axis) for axis in CONFIG.axes}
+        selected = choose(CONFIG.axes)
 
     target = ROOT / f"{CONFIG.namespace(selected)}.generated.user.css"
     style = (SOURCE / "style.css").read_text(encoding="utf-8")

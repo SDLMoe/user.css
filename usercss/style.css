@@ -18,7 +18,8 @@
     --hg-h16: "HG Serif SC H16", "AR SYSongGB Display H16";
     --hg-h32: "HG Serif SC H32", "AR SYSongGB Display H32";
     --hg-song-fallback: "Source Han Serif SC VF", "Songti SC", "SimSun";
-    --hg-latin: "HG Serif Western";
+    --hg-cyrillic: "HG Cyrillic Times", "HG Cyrillic Georgia";
+    --hg-latin: "HG Serif Western", var(--hg-cyrillic);
     --hg-serif: initial;
     --hg-code-serif: var(--hg-text), var(--hg-song-fallback);
     --hg-sans: var(--hg-emoji), "SF Pro Text", "Segoe UI", var(--hg-cjk),
@@ -30,7 +31,7 @@
 
 /* 保留中日文标点，嵌套的西文段落重新启用扩展字符范围。 */
 :is(:root, [lang]):is(:lang(zh), :lang(cmn), :lang(yue), :lang(ja)) {
-    --hg-latin: "HG Serif Latin";
+    --hg-latin: "HG Serif Latin", var(--hg-cyrillic);
 }
 
 :is(:root, [lang]):is(
@@ -117,7 +118,8 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
 :root, [lang], h1, h2, h3, h4, h5, h6 {
     --hg-prose: var(--hg-font-prose);
     --hg-italic-spacing: var(--hg-font-italic-spacing);
-    --hg-reading: var(--hg-serif, var(--hg-emoji), var(--hg-latin), "HG Serif Wide", var(--hg-song-face),
+    --hg-reading: var(--hg-serif, var(--hg-emoji), var(--hg-latin), "HG Serif Wide",
+        var(--hg-font-zh) var(--hg-song-face),
         var(--hg-song-fallback), var(--hg-symbols), serif);
 }
 
@@ -138,7 +140,7 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
     domain("zh.moegirl.org.cn") {
     /* 以内容语言为准，允许同一篇词条在中日文和西文之间切换。 */
     :is(:root, [lang]):not(:lang(zh), :lang(cmn), :lang(yue), :lang(ja)) {
-        --hg-serif: var(--hg-emoji), var(--hg-latin), "HG Serif Wide", Georgia, "Times New Roman", serif;
+        --hg-serif: var(--hg-emoji), var(--hg-latin), "HG Serif Wide", "Times New Roman", serif;
     }
 }
 
