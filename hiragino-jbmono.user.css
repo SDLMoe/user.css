@@ -157,8 +157,8 @@
 
 :root {
     --hg-emoji: "Hiragino User Twemoji", "Hiragino User Apple Emoji", "Hiragino User Segoe Emoji";
-    --hg-sc: "HG Sans SC", "Hiragino Sans GB Std", "Hiragino Sans GB", "Microsoft YaHei";
-    --hg-tc: "HG Sans TC", "Hiragino Sans TC", "Hiragino Sans CNS", "Microsoft JhengHei";
+    --hg-sc: "HG Sans SC", "Hiragino Sans GB Std", "Hiragino Sans GB", "Hiragino Sans Pr6N", "Microsoft YaHei";
+    --hg-tc: "HG Sans TC", "Hiragino Sans TC", "Hiragino Sans CNS", "Hiragino Sans Pr6N", "Microsoft JhengHei";
     --hg-ja: "HG Sans JA", "Hiragino Sans Pr6N", "Hiragino Kaku Gothic StdN", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo";
     --hg-symbols: "Segoe UI Symbol", "Segoe UI Historic";
 }
