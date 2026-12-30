@@ -39,9 +39,19 @@
 
 | 语言 | 无衬线字体 | 衬线字体 |
 | --- | --- | --- |
-| 简体中文 | Hiragino Sans GB Std（W0–W6） | UD Reimin SC Gb6（L、R、M、B、EB、H） |
-| 繁体中文 | Hiragino Sans TC（W3、W6） | UD Reimin TC B5HK（L、R、M、B、EB、H） |
+| 简体中文 | Hiragino Sans GB Std（W0–W6） | 文鼎书苑宋（见下表） |
+| 繁体中文 | Hiragino Sans TC（W3、W6） | 文鼎書苑宋（见下表） |
 | 日文 | Hiragino Kaku Gothic StdN（W0–W9）和 Hiragino Sans Pr6N（W3、W6） | FOT-TsukuMin Pr6N（L、R、M、D） |
+
+简繁中文各使用三套书苑宋，中文标点采用全宽字形。每套安装 MD、DB、BD、EB、HV 五个字重，每种语言 15 个文件。正文选择 G30 或 U30，避开比例标点版 PG30 和 PU30。
+
+| 用途 | 简体中文 | 繁体中文 |
+| --- | --- | --- |
+| 正文 | AR SYSongG30 Text H32 | AR SYSongU30 Text H32 |
+| 一级、二级标题 | AR SYSongGB Display H16 | AR SYSongB5HK Display H16 |
+| 三级至六级标题 | AR SYSongGB Display H32 | AR SYSongB5HK Display H32 |
+
+常用 CSS 字重 100–400 对应 MD，500–600 对应 DB，700、800、900 分别对应 BD、EB、HV。缺字时简体优先使用思源宋体 SC VF，繁体优先使用思源宋体 TC VF。
 
 简繁中文的衬线正文中，半角和全角的英文字母与数字优先使用筑紫明朝（FOT-TsukuMin Pr6N）。汉字和标点沿用中文字体。
 

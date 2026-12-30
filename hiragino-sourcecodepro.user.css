@@ -60,19 +60,42 @@
 @font-face { font-family: "HG Serif Latin"; font-weight: 500 600; src: local("TsukuMinPr6N-M"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A, U+FF10-FF19, U+FF21-FF3A, U+FF41-FF5A; }
 @font-face { font-family: "HG Serif Latin"; font-weight: 700; src: local("TsukuMinPr6N-D"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A, U+FF10-FF19, U+FF21-FF3A, U+FF41-FF5A; }
 
-@font-face { font-family: "HG Serif SC"; font-weight: 300; src: local("UDReiminSCGb6-Light"), local("UD Reimin SC Gb6 L"); }
-@font-face { font-family: "HG Serif SC"; font-weight: 400; src: local("UDReiminSCGb6-Regular"), local("UD Reimin SC Gb6 R"); }
-@font-face { font-family: "HG Serif SC"; font-weight: 500; src: local("UDReiminSCGb6-Medium"), local("UD Reimin SC Gb6 M"); }
-@font-face { font-family: "HG Serif SC"; font-weight: 700; src: local("UDReiminSCGb6-Bold"), local("UD Reimin SC Gb6 B"); }
-@font-face { font-family: "HG Serif SC"; font-weight: 800; src: local("UDReiminSCGb6-ExtraBold"), local("UD Reimin SC Gb6 EB"); }
-@font-face { font-family: "HG Serif SC"; font-weight: 900; src: local("UDReiminSCGb6-Heavy"), local("UD Reimin SC Gb6 H"); }
+/* 文鼎书苑宋采用定宽标点。简繁字体共享相同的字重映射。 */
+@font-face { font-family: "HG Serif SC Text"; font-weight: 400; src: local("ARSYSongG30TextH32-MD"), local("AR SYSongG30 Text H32 MD"); }
+@font-face { font-family: "HG Serif SC Text"; font-weight: 500 600; src: local("ARSYSongG30TextH32-DB"), local("AR SYSongG30 Text H32 DB"); }
+@font-face { font-family: "HG Serif SC Text"; font-weight: 700; src: local("ARSYSongG30TextH32-BD"), local("AR SYSongG30 Text H32 BD"); }
+@font-face { font-family: "HG Serif SC Text"; font-weight: 800; src: local("ARSYSongG30TextH32-EB"), local("AR SYSongG30 Text H32 EB"); }
+@font-face { font-family: "HG Serif SC Text"; font-weight: 900; src: local("ARSYSongG30TextH32-HV"), local("AR SYSongG30 Text H32 HV"); }
 
-@font-face { font-family: "HG Serif TC"; font-weight: 300; src: local("UDReiminTCB5HK-Light"), local("UD Reimin TC B5HK L"); }
-@font-face { font-family: "HG Serif TC"; font-weight: 400; src: local("UDReiminTCB5HK-Regular"), local("UD Reimin TC B5HK R"); }
-@font-face { font-family: "HG Serif TC"; font-weight: 500; src: local("UDReiminTCB5HK-Medium"), local("UD Reimin TC B5HK M"); }
-@font-face { font-family: "HG Serif TC"; font-weight: 700; src: local("UDReiminTCB5HK-Bold"), local("UD Reimin TC B5HK B"); }
-@font-face { font-family: "HG Serif TC"; font-weight: 800; src: local("UDReiminTCB5HK-ExtraBold"), local("UD Reimin TC B5HK EB"); }
-@font-face { font-family: "HG Serif TC"; font-weight: 900; src: local("UDReiminTCB5HK-Heavy"), local("UD Reimin TC B5HK H"); }
+@font-face { font-family: "HG Serif SC H16"; font-weight: 400; src: local("ARSYSongGBDisplayH16-MD"), local("AR SYSongGB Display H16 MD"); }
+@font-face { font-family: "HG Serif SC H16"; font-weight: 500 600; src: local("ARSYSongGBDisplayH16-DB"), local("AR SYSongGB Display H16 DB"); }
+@font-face { font-family: "HG Serif SC H16"; font-weight: 700; src: local("ARSYSongGBDisplayH16-BD"), local("AR SYSongGB Display H16 BD"); }
+@font-face { font-family: "HG Serif SC H16"; font-weight: 800; src: local("ARSYSongGBDisplayH16-EB"), local("AR SYSongGB Display H16 EB"); }
+@font-face { font-family: "HG Serif SC H16"; font-weight: 900; src: local("ARSYSongGBDisplayH16-HV"), local("AR SYSongGB Display H16 HV"); }
+
+@font-face { font-family: "HG Serif SC H32"; font-weight: 400; src: local("ARSYSongGBDisplayH32-MD"), local("AR SYSongGB Display H32 MD"); }
+@font-face { font-family: "HG Serif SC H32"; font-weight: 500 600; src: local("ARSYSongGBDisplayH32-DB"), local("AR SYSongGB Display H32 DB"); }
+@font-face { font-family: "HG Serif SC H32"; font-weight: 700; src: local("ARSYSongGBDisplayH32-BD"), local("AR SYSongGB Display H32 BD"); }
+@font-face { font-family: "HG Serif SC H32"; font-weight: 800; src: local("ARSYSongGBDisplayH32-EB"), local("AR SYSongGB Display H32 EB"); }
+@font-face { font-family: "HG Serif SC H32"; font-weight: 900; src: local("ARSYSongGBDisplayH32-HV"), local("AR SYSongGB Display H32 HV"); }
+
+@font-face { font-family: "HG Serif TC Text"; font-weight: 400; src: local("ARSYSongU30TextH32-MD"), local("AR SYSongU30 Text H32 MD"); }
+@font-face { font-family: "HG Serif TC Text"; font-weight: 500 600; src: local("ARSYSongU30TextH32-DB"), local("AR SYSongU30 Text H32 DB"); }
+@font-face { font-family: "HG Serif TC Text"; font-weight: 700; src: local("ARSYSongU30TextH32-BD"), local("AR SYSongU30 Text H32 BD"); }
+@font-face { font-family: "HG Serif TC Text"; font-weight: 800; src: local("ARSYSongU30TextH32-EB"), local("AR SYSongU30 Text H32 EB"); }
+@font-face { font-family: "HG Serif TC Text"; font-weight: 900; src: local("ARSYSongU30TextH32-HV"), local("AR SYSongU30 Text H32 HV"); }
+
+@font-face { font-family: "HG Serif TC H16"; font-weight: 400; src: local("ARSYSongB5HKDisplayH16-MD"), local("AR SYSongB5HK Display H16 MD"); }
+@font-face { font-family: "HG Serif TC H16"; font-weight: 500 600; src: local("ARSYSongB5HKDisplayH16-DB"), local("AR SYSongB5HK Display H16 DB"); }
+@font-face { font-family: "HG Serif TC H16"; font-weight: 700; src: local("ARSYSongB5HKDisplayH16-BD"), local("AR SYSongB5HK Display H16 BD"); }
+@font-face { font-family: "HG Serif TC H16"; font-weight: 800; src: local("ARSYSongB5HKDisplayH16-EB"), local("AR SYSongB5HK Display H16 EB"); }
+@font-face { font-family: "HG Serif TC H16"; font-weight: 900; src: local("ARSYSongB5HKDisplayH16-HV"), local("AR SYSongB5HK Display H16 HV"); }
+
+@font-face { font-family: "HG Serif TC H32"; font-weight: 400; src: local("ARSYSongB5HKDisplayH32-MD"), local("AR SYSongB5HK Display H32 MD"); }
+@font-face { font-family: "HG Serif TC H32"; font-weight: 500 600; src: local("ARSYSongB5HKDisplayH32-DB"), local("AR SYSongB5HK Display H32 DB"); }
+@font-face { font-family: "HG Serif TC H32"; font-weight: 700; src: local("ARSYSongB5HKDisplayH32-BD"), local("AR SYSongB5HK Display H32 BD"); }
+@font-face { font-family: "HG Serif TC H32"; font-weight: 800; src: local("ARSYSongB5HKDisplayH32-EB"), local("AR SYSongB5HK Display H32 EB"); }
+@font-face { font-family: "HG Serif TC H32"; font-weight: 900; src: local("ARSYSongB5HKDisplayH32-HV"), local("AR SYSongB5HK Display H32 HV"); }
 
 @font-face { font-family: "HG Serif JA"; font-weight: 300; src: local("TsukuMinPr6N-L"); }
 @font-face { font-family: "HG Serif JA"; font-weight: 400; src: local("TsukuMinPr6N-R"); }
@@ -91,12 +114,16 @@
 :root, [lang] {
     --hg-cjk: var(--hg-sc), var(--hg-ja), var(--hg-tc);
     --hg-code-fallback: "Source Han Mono";
-    --hg-reading: "HG Serif Latin", "HG Serif SC", "UD Reimin SC Gb6", "Source Han Serif SC VF", "Songti SC", "SimSun";
+    /* 每个语言边界重新选择书苑宋字面，清除上层的日文或西文覆盖。 */
+    --hg-text: "HG Serif SC Text", "AR SYSongG30 Text H32";
+    --hg-h16: "HG Serif SC H16", "AR SYSongGB Display H16";
+    --hg-h32: "HG Serif SC H32", "AR SYSongGB Display H32";
+    --hg-song-fallback: "Source Han Serif SC VF", "Songti SC", "SimSun";
+    --hg-serif: initial;
     --hg-sans: var(--hg-emoji), "SF Pro Text", "Segoe UI", var(--hg-cjk),
         "Source Han Sans VF", var(--hg-symbols), sans-serif;
     --hg-mono: var(--hg-emoji), "Source Code Pro", "Consolas", var(--hg-cjk),
         var(--hg-code-fallback), var(--hg-symbols), monospace;
-    --hg-serif: var(--hg-emoji), var(--hg-reading), var(--hg-symbols), serif;
     --hg-prose: var(--hg-sans);
 }
 
@@ -106,13 +133,16 @@
 ) {
     /* 保留原来的繁体 → 日文 → 简体顺序。 */
     --hg-cjk: var(--hg-tc), var(--hg-ja), var(--hg-sc);
-    --hg-reading: "HG Serif Latin", "HG Serif TC", "UD Reimin TC B5HK", "Source Han Serif TC VF", "Songti TC", "PMingLiU", "MingLiU";
+    --hg-text: "HG Serif TC Text", "AR SYSongU30 Text H32";
+    --hg-h16: "HG Serif TC H16", "AR SYSongB5HK Display H16";
+    --hg-h32: "HG Serif TC H32", "AR SYSongB5HK Display H32";
+    --hg-song-fallback: "Source Han Serif TC VF", "Songti TC", "PMingLiU", "MingLiU";
 }
 
 :is(:root, [lang]):lang(ja) {
     --hg-cjk: var(--hg-ja), var(--hg-tc), var(--hg-sc);
     --hg-code-fallback: "Source Han Code JP";
-    --hg-reading: "HG Serif JA", "FOT-TsukuMin Pr6N", "FOT-UDMincho Pr6N", "A-OTF UD Reimin Pr6N", "Source Han Serif VF", "Yu Mincho", "MS Mincho";
+    --hg-serif: var(--hg-emoji), "HG Serif JA", "FOT-TsukuMin Pr6N", "FOT-UDMincho Pr6N", "A-OTF UD Reimin Pr6N", "Source Han Serif VF", "Yu Mincho", "MS Mincho", var(--hg-symbols), serif;
 }
 
 /* 排除整个子树，保留站点对图标、公式、图形及编辑器的字体和测量规则。 */
@@ -155,19 +185,30 @@
 }
 
 @-moz-document domain("wikipedia.org"), domain("wiktionary.org"), domain("wikisource.org") {
-    :root, [lang] {
-        --hg-prose: var(--hg-serif);
-    }
-
     /* 以内容语言为准，允许同一篇词条在中日文和西文之间切换。 */
     :is(:root, [lang]):not(:lang(zh), :lang(cmn), :lang(yue), :lang(ja)) {
-        --hg-prose: var(--hg-emoji), "HG Serif Latin", Georgia, "Times New Roman", serif;
+        --hg-serif: var(--hg-emoji), "HG Serif Latin", Georgia, "Times New Roman", serif;
     }
 }
 
-@-moz-document domain("1paragraph.app"), domain("tepis.me"),
+@-moz-document domain("wikipedia.org"), domain("wiktionary.org"), domain("wikisource.org"),
+    domain("1paragraph.app"), domain("tepis.me"),
     regexp("https?://(zh|en|zh-yue|yue|www)\\.moegirl\\.org/.*") {
-    :root, [lang] {
-        --hg-prose: var(--hg-serif);
+    /* 标题中的语言切换也要保留当前标题的字面。 */
+    :where(:root, [lang]) {
+        --hg-song-face: var(--hg-text);
+    }
+
+    :is(h1, h2), :is(h1, h2) [lang] {
+        --hg-song-face: var(--hg-h16);
+    }
+
+    :is(h3, h4, h5, h6), :is(h3, h4, h5, h6) [lang] {
+        --hg-song-face: var(--hg-h32);
+    }
+
+    :root, [lang], h1, h2, h3, h4, h5, h6 {
+        --hg-prose: var(--hg-serif, var(--hg-emoji), "HG Serif Latin", var(--hg-song-face),
+            var(--hg-song-fallback), var(--hg-symbols), serif);
     }
 }
