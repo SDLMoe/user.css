@@ -25,31 +25,19 @@ python3 preview.py
 ## 安装
 
 1. 安装浏览器扩展 [Stylus](https://add0n.com/stylus.html)，按需安装下方的本机字体。
-2. 从 [GitHub Releases](https://github.com/SDLMoe/user.css/releases) 下载所需的 `.generated.user.css` 文件，或按下方步骤自行生成。
+2. 按下方步骤自行生成。
 3. 将本地 `.generated.user.css` 文件拖到浏览器的**标签栏**。如果 Firefox 只显示源码，请查看文末的权限提示。
-4. 在弹出的 Stylus 安装页点击「安装样式」。不同组合会分别列出，请只启用一个，并停用旧版 `hiragino`。
+4. 在弹出的 Stylus 安装页点击「安装样式」。
 
 ### 自行生成
-
-需要 Python 3.9 或更高版本。在项目根目录运行以下命令。
 
 ```bash
 python3 generate.py
 ```
 
-按**中文衬线字体 → 日文衬线字体 → 代码字体 → 全局字体**的顺序，一行输入四个编号。例如，输入 `2132` 或 `2 1 3 2`，都会在项目根目录生成 `fzzhuzi.tsukumin.berkeleymonovf.serif.generated.user.css`。
-
-也可以一次指定四项。中文衬线字体 `--zh` 可选文鼎书苑宋（`sysong`）、方正筑紫明朝（`fzzhuzi`）或方正筑紫 A 老明朝（`fzzhuziold`）。
-
-```bash
-python3 generate.py --zh fzzhuzi --ja tsukumin --mono berkeleymonovf --prose serif
-```
-
-更新样式后，在菜单输入 `r` 或运行 `python3 generate.py --refresh`，即可重新生成项目根目录中已有的样式。只覆盖文件名与当前矩阵完全一致的普通文件，跳过旧命名、符号链接和子目录，不补齐缺失的组合。文件内的手动修改会被覆盖。
+更新样式后，在菜单输入 `r` 或运行 `python3 generate.py --refresh`，即可重新生成项目根目录中已有的样式。
 
 ## 字体清单
-
-样式不会下载字体。只需安装常用语言和所选版本的字体，缺字时会自动尝试备用字体。
 
 | 用途 | 字体 |
 | --- | --- |
@@ -65,8 +53,6 @@ python3 generate.py --zh fzzhuzi --ja tsukumin --mono berkeleymonovf --prose ser
 | 西里尔字母衬线 | Times New Roman → Georgia（U+0400–04FF） |
 | 代码（三选一） | [Source Code Pro](https://github.com/adobe-fonts/source-code-pro)、[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)、Berkeley Mono VF |
 | 表情 | [Twemoji Mozilla](https://github.com/mozilla/twemoji-colr)、Apple Color Emoji 或 Segoe UI Emoji |
-
-两款方正字体均为简体版。选用后，简繁中文的正文和标题都优先使用方正，共用汉字会显示简体字形。缺字时按语言和标题级别回退到对应的文鼎书苑宋，请一并安装。全局衬线模式下，中文代码也按此顺序选字，保持 110% 缩放。
 
 <details>
 <summary>文鼎书苑宋安装清单（全宽标点版）</summary>
