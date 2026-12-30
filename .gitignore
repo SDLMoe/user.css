@@ -52,3 +52,10 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+
+# Local UserCSS builds
+/*.generated.user.css
+/preview.html
+
+# Python
+__pycache__/

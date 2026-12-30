@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字体预览 · user.css</title>
+<style>
+/* fonts */
+</style>
+<style>
+* { box-sizing: border-box }
+html { background: #f3f4f1; color: #1b2928 }
+body { width: min(920px, 94%); margin: 0 auto; padding: 32px 0 48px }
+header { display: flex; align-items: baseline; justify-content: space-between }
+h1 { margin: 0; font-size: 23px }
+header strong { font-size: 15px; color: #18665a }
+form { display: flex; flex-wrap: wrap; gap: 16px 34px; margin: 22px 0 }
+fieldset { min-width: 0; padding: 0; margin: 0; border: 0; display: flex; flex-wrap: wrap; gap: 6px }
+legend, small { color: #566963; font-size: 13px; font-weight: 500 }
+legend { padding: 0 0 7px }
+label { position: relative; cursor: pointer }
+input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer }
+label span { display: block; background: white; border: 1px solid #ccd6d1; border-radius: 7px; padding: 8px 13px; font-size: 14px }
+label:hover span { border-color: #18665a }
+input:checked + span { background: #125d51; border-color: #125d51; color: white }
+input:focus-visible + span { outline: 3px solid #c37a26; outline-offset: 2px }
+main { background: white; border: 1px solid #dbe1dc; border-radius: 14px; padding: 0 clamp(16px,4vw,44px) }
+section { padding: 22px 0; font-size: 18px; line-height: 1.7; overflow-wrap: anywhere }
+section + section { border-top: 1px solid #e4e9e6 }
+small { display: block; color: #18665a; letter-spacing: .06em; margin-bottom: 6px }
+h2, h3 { margin: 0; line-height: 1.5; font-size: clamp(23px,3vw,30px) }
+h3 { font-size: 22px }
+p { margin: 5px 0 0 }
+pre { margin: 0; white-space: pre-wrap; font-size: 17px; line-height: 1.65 }
+code em { color: #596f68 }
+code b { color: #98452e }
+code span { color: #116559 }
+.reading:lang(en) { --hg-serif: var(--hg-emoji), "HG Serif Latin", "HG Serif Wide", Georgia, "Times New Roman", serif; font-size: 22px }
+.reading, .reading :is(h2,h3) { --hg-prose: var(--hg-reading) }
+.reading small { --hg-prose: var(--hg-sans) }
+@media (max-width: 560px) {
+    body { padding-top: 18px }
+    label span { padding: 8px; font-size: 13px }
+    section { font-size: 16px }
+    pre { font-size: 15px }
+}
+</style>
+</head>
+<body>
+<header><h1>字体预览</h1><strong>user.css</strong></header>
+<form autocomplete="off">
+<!-- controls -->
+</form>
+<main aria-label="字体预览">
+  <section class="reading" lang="ja">
+    <small>JA　/　日本語</small>
+    <h2>海辺の小さな駅</h2>
+    <p>午前六時、始発列車がホームに入ってきた。窓の向こうに、<strong>朝の光</strong>を浴びた海が見える。</p>
+    <p>「次はどこで降りようか。」切符には、Ａ列車の１２番と書いてある。</p>
+  </section>
+  <section>
+    <small>CODE　/　代码</small>
+    <pre><code><em>// 站台编号 · 0O 1Il != =&gt; &lt;=</em>
+<b>const</b> stops = [<span>"镰仓"</span>, <span lang="zh-Hant">"江之島"</span>, <span lang="ja">"藤沢"</span>];
+stops.forEach((name, i) =&gt; console.log(i + 1, name));</code></pre>
+  </section>
+  <section class="reading" lang="zh-Hans">
+    <small>SC　/　简体中文</small>
+    <h2>沿着海岸线，坐一趟慢车</h2>
+    <p>列车在 06:45 准时出发。穿过隧道，<strong>整片海湾</strong>忽然亮了起来，远处的白帆像几枚逗号。</p>
+  </section>
+  <section class="reading" lang="zh-Hant">
+    <small>TC　/　繁體中文</small>
+    <h3>窗邊的風景與手寫明信片</h3>
+    <p>「下一站，江之島。」我在明信片背面寫下日期，把車票夾進《海邊散步》的第 32 頁。</p>
+  </section>
+  <section class="reading" lang="en">
+    <small>EN　/　English</small>
+    <p>The <em>Coastal Express</em> leaves at <strong>6:45 am</strong>. Take a seat on the <strong><em>right-hand side</em></strong> for a view of the bay.</p>
+  </section>
+  <section>
+    <small>UI　/　无衬线与表情</small>
+    <p>下一站　<span lang="zh-Hant">轉乘資訊</span>　<span lang="ja">各駅停車</span>　Platform 03　🚃 🌊 ☀️</p>
+  </section>
+</main>
+</body>
+</html>
