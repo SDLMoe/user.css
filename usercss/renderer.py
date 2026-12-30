@@ -1,6 +1,6 @@
 """Typed font declarations and deterministic UserCSS serialization."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isfinite
 import re
 from typing import Optional, Union
@@ -26,13 +26,23 @@ class FontFamily:
 class FontStack:
     family: FontFamily
     fallbacks: tuple[str, ...]
+    code: Optional[FontFamily] = None
+
+
+@dataclass(frozen=True)
+class ProseStack:
+    text: str
+    code_fallback: str
+    sc: FontFamily
+    tc: FontFamily
+    ja: Optional[FontFamily] = None  # Without a fixed face, follow the selected Mincho.
 
 
 @dataclass(frozen=True)
 class FontProfile:
     key: str
     label: str
-    stack: FontStack
+    stack: Union[FontStack, ProseStack]
 
 
 @dataclass(frozen=True)
@@ -44,16 +54,19 @@ class MatrixAxis:
 
 @dataclass(frozen=True)
 class BuildConfig:
-    version: str
     common: tuple[FontFamily, ...]
     axes: tuple[MatrixAxis, ...]
 
     def __post_init__(self):
-        if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", self.version):
-            raise ValueError("版本号格式错误")
         validate_keys(tuple(axis.key for axis in self.axes), "矩阵维度")
         for axis in self.axes:
             validate_keys(tuple(item.key for item in axis.options), axis.label)
+            for item in axis.options:
+                if not item.label.strip() or not item.label.isprintable() or "*/" in item.label:
+                    raise ValueError(f"{axis.label} 选项名称无效：{item.key}")
+
+    def namespace(self, selected: dict[str, FontProfile]) -> str:
+        return ".".join(selected[axis.key].key for axis in self.axes)
 
 
 def validate_keys(keys: tuple[str, ...], label: str) -> None:
@@ -114,7 +127,44 @@ def render_family(family: FontFamily) -> str:
     return "\n".join(blocks)
 
 
-def render(config: BuildConfig, selected: dict[str, FontProfile], style: str) -> str:
+def profile_css(axis: str, profile: FontProfile, *, preview: bool = False,
+                use_mincho: bool = True) -> tuple[list[FontFamily], str]:
+    """Build a single selection. Preview scopes each choice to its own radio button."""
+    key = f"{axis}-{profile.key}"
+    root = f":root:has(#{key}:checked)" if preview else ":root"
+    families = []
+
+    def register(family: FontFamily) -> str:
+        if preview:
+            family = replace(family, alias=f"{family.alias} {key}")
+        families.append(family)
+        return quote(family.alias)
+
+    stack = profile.stack
+    if isinstance(stack, FontStack):
+        names = ", ".join([register(stack.family), *map(quote, stack.fallbacks)])
+        declarations = [f"--hg-font-{axis}: {names};"]
+        if use_mincho and stack.code is not None:
+            declarations.append(f"--hg-code-mincho: {register(stack.code)};")
+        return families, root + " { " + " ".join(declarations) + " }"
+
+    # Re-evaluate inherited font variables at each language and heading boundary.
+    sc, tc = register(stack.sc), register(stack.tc)
+    ja = register(stack.ja) if stack.ja else "var(--hg-code-mincho)"
+    return families, f"""{root} {{
+    --hg-code-sc: {sc};
+    --hg-code-tc: {tc};
+    --hg-code-ja: {ja};
+}}
+{root}, {root} :where([lang], h1, h2, h3, h4, h5, h6) {{
+    --hg-font-{axis}: var(--hg-{stack.text});
+    --hg-code-tail: var(--hg-{stack.code_fallback});
+}}"""
+
+
+def render(config: BuildConfig, selected: dict[str, FontProfile], style: str, *, timestamp: int) -> str:
+    if type(timestamp) is not int or timestamp < 0:
+        raise ValueError("生成时间必须是非负整数秒")
     if not style.strip() or selected.keys() != {axis.key for axis in config.axes}:
         raise ValueError("公共样式为空或矩阵选择不完整")
     used_axes = set(re.findall(r"var\(\s*--hg-font-([a-z0-9]+)\s*\)", style))
@@ -122,19 +172,19 @@ def render(config: BuildConfig, selected: dict[str, FontProfile], style: str) ->
         raise ValueError(f"样式与矩阵维度不一致：{sorted(selected.keys() ^ used_axes)}")
     families = list(config.common)
     variables = []
+    use_mincho = any(isinstance(p.stack, ProseStack) and p.stack.ja is None for p in selected.values())
     for axis in config.axes:
         profile = selected[axis.key]
         if profile not in axis.options:
             raise ValueError(f"{axis.label} 选项无效")
-        stack = profile.stack
-        families.append(stack.family)
-        names = (stack.family.alias, *stack.fallbacks)
-        variables.append(f"    --hg-font-{axis.key}: {', '.join(map(quote, names))};")
+        faces, rules = profile_css(axis.key, profile, use_mincho=use_mincho)
+        families.extend(faces)
+        variables.append(rules)
 
     aliases = {family.alias for family in families}
     if len(aliases) != len(families):
         raise ValueError("存在重复的字体别名")
-    root = ":root {\n" + "\n".join(variables) + "\n}"
+    root = "\n".join(variables)
     # Check project-owned references only. The stylesheet is emitted verbatim.
     css = root + "\n\n" + style
     refs = set(re.findall(r'"((?:HG |Hiragino User )[^"]+)"', css))
@@ -145,10 +195,11 @@ def render(config: BuildConfig, selected: dict[str, FontProfile], style: str) ->
     if missing:
         raise ValueError(f"缺少 CSS 变量：{sorted(missing)}")
 
+    name = " · ".join(selected[axis.key].label for axis in config.axes)
     header = f"""/* ==UserStyle==
-@name         hiragino
-@namespace    hiragino
-@version      {config.version}
+@name         {name}
+@namespace    {config.namespace(selected)}
+@version      {timestamp}
 @preprocessor default
 ==/UserStyle== */"""
     return "\n\n".join([header, *map(render_family, families), css])

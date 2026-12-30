@@ -35,9 +35,9 @@ pre { margin: 0; white-space: pre-wrap; font-size: 17px; line-height: 1.65 }
 code em { color: #596f68 }
 code b { color: #98452e }
 code span { color: #116559 }
-.reading:lang(en) { --hg-serif: var(--hg-emoji), "HG Serif Latin", "HG Serif Wide", Georgia, "Times New Roman", serif; font-size: 22px }
+.reading:lang(en) { --hg-serif: var(--hg-emoji), var(--hg-latin), "HG Serif Wide", Georgia, "Times New Roman", serif; font-size: 22px }
 .reading, .reading :is(h2,h3) { --hg-prose: var(--hg-reading) }
-.reading small { --hg-prose: var(--hg-sans) }
+.reading small { --hg-prose: var(--hg-font-prose) }
 @media (max-width: 560px) {
     body { padding-top: 18px }
     label span { padding: 8px; font-size: 13px }
@@ -76,10 +76,11 @@ stops.forEach((name, i) =&gt; console.log(i + 1, name));</code></pre>
   </section>
   <section class="reading" lang="en">
     <small>EN　/　English</small>
-    <p>The <em>Coastal Express</em> leaves at <strong>6:45 am</strong>. Take a seat on the <strong><em>right-hand side</em></strong> for a view of the bay.</p>
+    <p>The <em>Coastal Express</em> leaves at <strong>6:45 am</strong>. “Don’t miss the bay,” she said. “Sit on the <strong><em>right-hand side</em></strong>.”</p>
+    <p>At the café, a <em>crème brûlée</em> costs €6 — a little luxury…</p>
   </section>
   <section>
-    <small>UI　/　无衬线与表情</small>
+    <small>UI　/　界面与表情</small>
     <p>下一站　<span lang="zh-Hant">轉乘資訊</span>　<span lang="ja">各駅停車</span>　Platform 03　🚃 🌊 ☀️</p>
   </section>
 </main>

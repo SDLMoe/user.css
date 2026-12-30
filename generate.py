@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+import time
 
 from usercss import ROOT, SOURCE, write_output
 from usercss.fonts import CONFIG
@@ -47,10 +48,10 @@ def main() -> int:
     else:
         selected = {axis.key: choose(axis) for axis in CONFIG.axes}
 
-    name = ".".join(profile.key for profile in selected.values())
-    target = ROOT / f"{name}.generated.user.css"
+    target = ROOT / f"{CONFIG.namespace(selected)}.generated.user.css"
     style = (SOURCE / "style.css").read_text(encoding="utf-8")
-    write_output(target, render(CONFIG, selected, style))
+    timestamp = time.time_ns() // 1_000_000_000
+    write_output(target, render(CONFIG, selected, style, timestamp=timestamp))
     print(f"已生成 {target}")
     return 0
 

@@ -2,9 +2,15 @@
 
 为网页正文、代码和表情设置字体，按页面或段落的语言区分简体中文、繁体中文和日文字形。
 
+**按站点（sans）**
+
 - 普通网页默认使用无衬线字体，代码使用等宽字体。
 - Claude、ChatGPT 和 Gemini 的回答使用衬线字体，提问、输入框和界面使用无衬线字体。
 - 维基百科、维基词典、维基文库的所有语言版本和[萌娘百科](https://zh.moegirl.org.cn/)使用衬线字体。
+
+**全局衬线（serif）**
+
+正文、标题、按钮、输入框和 AI 提问都使用衬线字体。代码中的中日文也改用衬线字体，保留 110% 缩放，可能影响列对齐。西文代码仍使用所选等宽字体。
 
 ## 预览
 
@@ -14,14 +20,14 @@
 python3 preview.py
 ```
 
-用浏览器打开生成的 `preview.html`，在顶部切换日文衬线字体和代码字体。预览页可离线使用，无需安装 Stylus。
+用浏览器打开生成的 `preview.html`，在顶部切换日文衬线字体、代码字体和全局字体。预览页可离线使用，无需安装 Stylus。
 
 ## 安装
 
 1. 安装浏览器扩展 [Stylus](https://add0n.com/stylus.html)，按需安装下方的本机字体。
 2. 从 [GitHub Releases](https://github.com/SDLMoe/user.css/releases) 下载所需的 `.generated.user.css` 文件，或按下方步骤自行生成。
 3. 将本地 `.generated.user.css` 文件拖到浏览器的**标签栏**。如果 Firefox 只显示源码，请查看文末的权限提示。
-4. 在弹出的 Stylus 安装页点击「安装样式」。只需启用一个版本。
+4. 在弹出的 Stylus 安装页点击「安装样式」。不同组合会分别列出，请只启用一个，并停用旧版 `hiragino`。
 
 ### 自行生成
 
@@ -31,7 +37,7 @@ python3 preview.py
 python3 generate.py
 ```
 
-按提示先选日文衬线字体（筑紫明朝或本明朝），再选代码字体。生成的 `.generated.user.css` 文件位于项目根目录。
+按提示依次选择日文衬线字体、代码字体和全局字体。文件生成在项目根目录，例如 `honmincho.jbmono.serif.generated.user.css`。
 
 ## 字体清单
 
@@ -45,7 +51,7 @@ python3 generate.py
 | 筑紫明朝版 | FOT-TsukuMin Pr6N（L、R、M、D） |
 | 本明朝版 | RoHMinchoPr5N Book、RoHMinchoPro（Lt、Md）、RoHMinchoStd（Bd、XB、UB） |
 | 西文无衬线 | [SF Pro Text](https://developer.apple.com/fonts/) |
-| 衬线英数字及半角 ASCII 标点 | RoGaramond（Book、Book Italic），粗体和粗斜体由浏览器合成 |
+| 西文衬线 | RoGaramond（Book、Book Italic），粗体和粗斜体由浏览器合成 |
 | 代码（三选一） | [Source Code Pro](https://github.com/adobe-fonts/source-code-pro)、[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)、Berkeley Mono VF |
 | 表情 | [Twemoji Mozilla](https://github.com/mozilla/twemoji-colr)、Apple Color Emoji 或 Segoe UI Emoji |
 

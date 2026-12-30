@@ -8,7 +8,7 @@
 
 /* CSS 变量在声明处求值。每个语言边界都重新组合字体，允许嵌套切换。 */
 :root, [lang] {
-    --hg-code-cjk: "HG Code SC";
+    --hg-code-cjk: var(--hg-code-sc);
     --hg-cjk: var(--hg-sc), var(--hg-ja), var(--hg-tc);
     --hg-code-fallback: "Source Han Mono";
     /* 每个语言边界重新选择书苑宋字面，清除上层的日文或西文覆盖。 */
@@ -16,13 +16,19 @@
     --hg-h16: "HG Serif SC H16", "AR SYSongGB Display H16";
     --hg-h32: "HG Serif SC H32", "AR SYSongGB Display H32";
     --hg-song-fallback: "Source Han Serif SC VF", "Songti SC", "SimSun";
+    --hg-latin: "HG Serif Western";
     --hg-serif: initial;
+    --hg-code-serif: var(--hg-text), var(--hg-song-fallback);
     --hg-sans: var(--hg-emoji), "SF Pro Text", "Segoe UI", var(--hg-cjk),
         "Source Han Sans VF", var(--hg-symbols), sans-serif;
     --hg-mono: var(--hg-emoji), var(--hg-font-mono),
-        var(--hg-code-cjk), var(--hg-cjk),
+        var(--hg-code-cjk), var(--hg-code-tail),
         var(--hg-code-fallback), var(--hg-symbols), monospace;
-    --hg-prose: var(--hg-sans);
+}
+
+/* 保留中日文标点，嵌套的西文段落重新启用扩展字符范围。 */
+:is(:root, [lang]):is(:lang(zh), :lang(cmn), :lang(yue), :lang(ja)) {
+    --hg-latin: "HG Serif Latin";
 }
 
 :is(:root, [lang]):is(
@@ -30,7 +36,7 @@
     :lang(cmn-Hant), :lang(zh-cmn-Hant), :lang(yue), :lang(zh-yue-Hant)
 ) {
     /* 保留原来的繁体 → 日文 → 简体顺序。 */
-    --hg-code-cjk: "HG Code TC";
+    --hg-code-cjk: var(--hg-code-tc);
     --hg-cjk: var(--hg-tc), var(--hg-ja), var(--hg-sc);
     --hg-text: "HG Serif TC Text", "AR SYSongU30 Text H32";
     --hg-h16: "HG Serif TC H16", "AR SYSongB5HK Display H16";
@@ -39,10 +45,11 @@
 }
 
 :is(:root, [lang]):lang(ja) {
-    --hg-code-cjk: "HG Code JA";
+    --hg-code-cjk: var(--hg-code-ja);
     --hg-cjk: var(--hg-ja), var(--hg-tc), var(--hg-sc);
     --hg-code-fallback: "Source Han Code JP";
-    --hg-serif: var(--hg-emoji), "HG Serif Latin", var(--hg-font-ja), "FOT-UDMincho Pr6N", "A-OTF UD Reimin Pr6N", "Source Han Serif VF", "Yu Mincho", "MS Mincho", var(--hg-symbols), serif;
+    --hg-serif: var(--hg-emoji), var(--hg-latin), var(--hg-code-serif), var(--hg-symbols), serif;
+    --hg-code-serif: var(--hg-font-ja), "FOT-UDMincho Pr6N", "A-OTF UD Reimin Pr6N", "Source Han Serif VF", "Yu Mincho", "MS Mincho";
 }
 
 /* 排除整个子树，保留站点对图标、公式、图形及编辑器的字体和测量规则。 */
@@ -77,7 +84,7 @@
     }
 }
 
-/* 阅读字体供整站和局部回答共用，只有站点规则会将它应用到正文。 */
+/* 阅读字体供整站和局部回答共用，也用于全局衬线模式。 */
 :where(:root, [lang]) {
     --hg-song-face: var(--hg-text);
 }
@@ -91,14 +98,15 @@
 }
 
 :root, [lang], h1, h2, h3, h4, h5, h6 {
-    --hg-reading: var(--hg-serif, var(--hg-emoji), "HG Serif Latin", "HG Serif Wide", var(--hg-song-face),
+    --hg-prose: var(--hg-font-prose);
+    --hg-reading: var(--hg-serif, var(--hg-emoji), var(--hg-latin), "HG Serif Wide", var(--hg-song-face),
         var(--hg-song-fallback), var(--hg-symbols), serif);
 }
 
 /* Stylus 按 URL 注入。只切换正文，保留代码优先级和上面的排除范围。 */
 @-moz-document url-prefix("https://datatracker.ietf.org/doc/"),
                url-prefix("http://datatracker.ietf.org/doc/") {
-    :root, [lang] {
+    :root, [lang], h1, h2, h3, h4, h5, h6 {
         --hg-prose: var(--hg-mono);
     }
 }
@@ -107,7 +115,7 @@
     domain("zh.moegirl.org.cn") {
     /* 以内容语言为准，允许同一篇词条在中日文和西文之间切换。 */
     :is(:root, [lang]):not(:lang(zh), :lang(cmn), :lang(yue), :lang(ja)) {
-        --hg-serif: var(--hg-emoji), "HG Serif Latin", "HG Serif Wide", Georgia, "Times New Roman", serif;
+        --hg-serif: var(--hg-emoji), var(--hg-latin), "HG Serif Wide", Georgia, "Times New Roman", serif;
     }
 }
 
@@ -140,12 +148,12 @@
         :is(button, [role="button"], [role="toolbar"], nav, menu, input, textarea, select,
             [data-message-author-role="user"], [data-testid="user-message"], user-query) {
             &, & :is([lang], h1, h2, h3, h4, h5, h6) {
-                --hg-prose: var(--hg-sans);
+                --hg-prose: var(--hg-font-prose);
             }
         }
     }
 
-    /* 全局规则排除了富文本编辑器，仅对三站的消息输入框恢复无衬线字体。 */
+    /* 全局规则排除了富文本编辑器，仅对三站的消息输入框恢复界面字体。 */
     @scope (
         #prompt-textarea[contenteditable],
         [data-testid="chat-input-container"] .ProseMirror[contenteditable],
@@ -156,7 +164,7 @@
     ) to (pre, code, svg, math, .katex, .MathJax, mjx-container, [role="img"],
           [class*="icon" i], [class*="symbol" i], [contenteditable="false"]) {
         :scope, :scope :is(p, span, div) {
-            font-family: var(--hg-sans) !important;
+            font-family: var(--hg-font-prose) !important;
         }
     }
 }

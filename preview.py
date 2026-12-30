@@ -1,12 +1,11 @@
 """生成可离线切换字体组合的单页预览。"""
 
-from dataclasses import replace
 from html import escape
 import sys
 
 from usercss import ROOT, SOURCE, write_output
 from usercss.fonts import CONFIG
-from usercss.renderer import BuildConfig, quote, render_family
+from usercss.renderer import BuildConfig, profile_css, render_family
 
 
 def preview(config: BuildConfig, style: str, template: str) -> str:
@@ -21,12 +20,9 @@ def preview(config: BuildConfig, style: str, template: str) -> str:
                 f'<label><input type="radio" id="{key}" name="{axis.key}" '
                 f'value="{option.key}"{checked}><span>{escape(option.label)}</span></label>'
             )
-            # 多个组合共存时，必须隔离同名的 @font-face。
-            stack = option.stack
-            family = replace(stack.family, alias=f"{stack.family.alias} {key}")
-            css.append(render_family(family))
-            names = ", ".join(map(quote, (family.alias, *stack.fallbacks)))
-            css.append(f":root:has(#{key}:checked) {{ --hg-font-{axis.key}: {names}; }}")
+            families, rules = profile_css(axis.key, option, preview=True)
+            css.extend(map(render_family, families))
+            css.append(rules)
         controls.append("</fieldset>")
 
     css.append(style)

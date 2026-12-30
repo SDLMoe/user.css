@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from .renderer import BuildConfig, FontFace, FontFamily, FontProfile, FontStack, MatrixAxis
+from .renderer import BuildConfig, FontFace, FontFamily, FontProfile, FontStack, MatrixAxis, ProseStack
 
 # Exclude ASCII digits, spaces and punctuation from all three emoji faces.
 EMOJI = (
@@ -15,7 +15,18 @@ CJK = (
     "U+FE30-FE4F", "U+FF01-FF60", "U+FFE0-FFE6", "U+20000-323AF",
 )
 WIDE = ("U+FF10-FF19", "U+FF21-FF3A", "U+FF41-FF5A")
-LATIN = ("U+0021-007E",)
+ASCII_VISIBLE = ("U+0021-007E",)
+# Book 和 Book Italic 共有的西文字符。中日文段落只接管可见 ASCII。
+WESTERN = (
+    "U+0020-007E", "U+00A1-00AB", "U+00AD-00B0", "U+00B2-00D6",
+    "U+00D8-00F6", "U+00F8-00FF", "U+0106-0107", "U+010C-010D",
+    "U+0111", "U+011E-011F", "U+0130-0131", "U+0141-0142", "U+0152-0153",
+    "U+015E-0161", "U+0178", "U+017D-017E", "U+0192", "U+02BC",
+    "U+02C6-02C7", "U+02C9", "U+02D8-02DD",
+    "U+2011-2015", "U+2018-201A", "U+201C-201E", "U+2020-2022", "U+2026",
+    "U+2030", "U+2032-2033", "U+2039-203A", "U+203E", "U+20AC", "U+2122",
+    "U+FB00-FB04",
+)
 
 
 def hiragino(region: str, weights: tuple[int, ...]) -> FontFamily:
@@ -63,24 +74,33 @@ HON = tuple(
     )
 )
 
+def code_family(region: str, family: FontFamily) -> FontFamily:
+    faces = tuple(replace(face, size_adjust=110) for face in family.faces)
+    return FontFamily(f"HG Code {region}", faces, CJK)
+
+
+SONG_SC = song("SC", "Text", "AR SYSongG30 Text H32")
+SONG_TC = song("TC", "Text", "AR SYSongU30 Text H32")
+
+GARAMOND = (
+    # 仅声明常规字重，让浏览器分别从正体和斜体合成粗体。
+    FontFace(("RoGaramond-Book", "RoGaramond Book", "Georgia"), 400),
+    FontFace(("RoGaramond-BookItalic", "RoGaramond Book Italic", "Georgia-Italic", "Georgia Italic"),
+             400, italic=True),
+)
+
 COMMON = (
     FontFamily("Hiragino User Twemoji", (FontFace(("Twemoji Mozilla", "TwemojiMozilla")),), EMOJI),
     FontFamily("Hiragino User Apple Emoji", (FontFace(("Apple Color Emoji", "AppleColorEmoji")),), EMOJI),
     FontFamily("Hiragino User Segoe Emoji", (FontFace(("Segoe UI Emoji", "SegoeUIEmoji")),), EMOJI),
     *SANS.values(),
-    *(FontFamily(f"HG Code {region}", tuple(replace(f, size_adjust=110) for f in family.faces), CJK)
-      for region, family in SANS.items()),
     FontFamily("HG Serif Wide", TSUKU, WIDE),
-    FontFamily("HG Serif Latin", (
-        # 仅声明常规字重，让浏览器分别从正体和斜体合成粗体。
-        FontFace(("RoGaramond-Book", "RoGaramond Book", "Georgia"), 400),
-        FontFace(("RoGaramond-BookItalic", "RoGaramond Book Italic", "Georgia-Italic", "Georgia Italic"),
-                 400, italic=True),
-    ), LATIN),
-    song("SC", "Text", "AR SYSongG30 Text H32"),
+    FontFamily("HG Serif Latin", GARAMOND, ASCII_VISIBLE),
+    FontFamily("HG Serif Western", GARAMOND, WESTERN),
+    SONG_SC,
     song("SC", "H16", "AR SYSongGB Display H16"),
     song("SC", "H32", "AR SYSongGB Display H32"),
-    song("TC", "Text", "AR SYSongU30 Text H32"),
+    SONG_TC,
     song("TC", "H16", "AR SYSongB5HK Display H16"),
     song("TC", "H32", "AR SYSongB5HK Display H32"),
 )
@@ -104,11 +124,16 @@ def static_mono(key: str, family: str) -> FontProfile:
     return mono(key, family, tuple(faces))
 
 
+def mincho(key: str, label: str, faces: tuple[FontFace, ...], fallback: str) -> FontProfile:
+    family = FontFamily("HG Serif JA", faces)
+    return FontProfile(key, label, FontStack(family, (fallback,), code_family("Mincho", family)))
+
+
 BERKELEY = ("BerkeleyMonoVF-Regular", "Berkeley Mono VF Regular")
 MATRIX = (
     MatrixAxis("ja", "日文衬线字体", (
-        FontProfile("tsukumin", "筑紫明朝", FontStack(FontFamily("HG Serif JA", TSUKU), ("FOT-TsukuMin Pr6N",))),
-        FontProfile("honmincho", "本明朝", FontStack(FontFamily("HG Serif JA", HON), ("Ro Hon Mincho Pr5N",))),
+        mincho("tsukumin", "筑紫明朝", TSUKU, "FOT-TsukuMin Pr6N"),
+        mincho("honmincho", "本明朝", HON, "Ro Hon Mincho Pr5N"),
     )),
     MatrixAxis("mono", "代码字体", (
         static_mono("sourcecodepro", "Source Code Pro"),
@@ -118,6 +143,15 @@ MATRIX = (
             FontFace(BERKELEY, (100, 900), italic=True, variations=(("slnt", -16),)),
         )),
     )),
+    MatrixAxis("prose", "全局字体", (
+        FontProfile("sans", "按站点（sans）", ProseStack(
+            "sans", "cjk", code_family("SC", SANS["SC"]), code_family("TC", SANS["TC"]),
+            code_family("JA", SANS["JA"]),
+        )),
+        FontProfile("serif", "全局衬线（serif）", ProseStack(
+            "reading", "code-serif", code_family("SC", SONG_SC), code_family("TC", SONG_TC),
+        )),
+    )),
 )
 
-CONFIG = BuildConfig(version="2.0.2", common=COMMON, axes=MATRIX)
+CONFIG = BuildConfig(common=COMMON, axes=MATRIX)
