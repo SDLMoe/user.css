@@ -176,6 +176,24 @@
     }
 }
 
+/* 阅读字体供整站和局部回答共用，只有站点规则会将它应用到正文。 */
+:where(:root, [lang]) {
+    --hg-song-face: var(--hg-text);
+}
+
+:is(h1, h2), :is(h1, h2) [lang] {
+    --hg-song-face: var(--hg-h16);
+}
+
+:is(h3, h4, h5, h6), :is(h3, h4, h5, h6) [lang] {
+    --hg-song-face: var(--hg-h32);
+}
+
+:root, [lang], h1, h2, h3, h4, h5, h6 {
+    --hg-reading: var(--hg-serif, var(--hg-emoji), "HG Serif Latin", var(--hg-song-face),
+        var(--hg-song-fallback), var(--hg-symbols), serif);
+}
+
 /* Stylus 按 URL 注入。只切换正文，保留代码优先级和上面的排除范围。 */
 @-moz-document url-prefix("https://datatracker.ietf.org/doc/"),
                url-prefix("http://datatracker.ietf.org/doc/") {
@@ -184,7 +202,8 @@
     }
 }
 
-@-moz-document domain("wikipedia.org"), domain("wiktionary.org"), domain("wikisource.org") {
+@-moz-document domain("wikipedia.org"), domain("wiktionary.org"), domain("wikisource.org"),
+    domain("zh.moegirl.org.cn") {
     /* 以内容语言为准，允许同一篇词条在中日文和西文之间切换。 */
     :is(:root, [lang]):not(:lang(zh), :lang(cmn), :lang(yue), :lang(ja)) {
         --hg-serif: var(--hg-emoji), "HG Serif Latin", Georgia, "Times New Roman", serif;
@@ -192,23 +211,46 @@
 }
 
 @-moz-document domain("wikipedia.org"), domain("wiktionary.org"), domain("wikisource.org"),
+    domain("zh.moegirl.org.cn"),
     domain("1paragraph.app"), domain("tepis.me"),
     regexp("https?://(zh|en|zh-yue|yue|www)\\.moegirl\\.org/.*") {
-    /* 标题中的语言切换也要保留当前标题的字面。 */
-    :where(:root, [lang]) {
-        --hg-song-face: var(--hg-text);
-    }
-
-    :is(h1, h2), :is(h1, h2) [lang] {
-        --hg-song-face: var(--hg-h16);
-    }
-
-    :is(h3, h4, h5, h6), :is(h3, h4, h5, h6) [lang] {
-        --hg-song-face: var(--hg-h32);
-    }
-
     :root, [lang], h1, h2, h3, h4, h5, h6 {
-        --hg-prose: var(--hg-serif, var(--hg-emoji), "HG Serif Latin", var(--hg-song-face),
-            var(--hg-song-fallback), var(--hg-symbols), serif);
+        --hg-prose: var(--hg-reading);
+    }
+}
+
+@-moz-document domain("claude.ai"), domain("chatgpt.com"), domain("gemini.google.com") {
+    /* 只切换回答内容。工具栏、引用按钮和提问保留界面字体。 */
+    @scope (
+        .font-claude-response, .standard-markdown:not([data-testid="user-message"] *),
+        [data-message-author-role="assistant"] .markdown,
+        model-response message-content, model-response .markdown,
+        .model-response-text
+    ) {
+        :scope, [lang], h1, h2, h3, h4, h5, h6 {
+            --hg-prose: var(--hg-reading);
+        }
+
+        :is(button, [role="button"], [role="toolbar"], nav, menu, input, textarea, select,
+            [data-message-author-role="user"], [data-testid="user-message"], user-query) {
+            &, & :is([lang], h1, h2, h3, h4, h5, h6) {
+                --hg-prose: var(--hg-sans);
+            }
+        }
+    }
+
+    /* 全局规则排除了富文本编辑器，仅对三站的消息输入框恢复无衬线字体。 */
+    @scope (
+        #prompt-textarea[contenteditable],
+        [data-testid="chat-input-container"] .ProseMirror[contenteditable],
+        .ProseMirror[contenteditable][role="textbox"],
+        [data-testid="chat-input"][contenteditable],
+        [data-testid="chat-input"] .ProseMirror[contenteditable],
+        rich-textarea .ql-editor[contenteditable]
+    ) to (pre, code, svg, math, .katex, .MathJax, mjx-container, [role="img"],
+          [class*="icon" i], [class*="symbol" i], [contenteditable="false"]) {
+        :scope, :scope :is(p, span, div) {
+            font-family: var(--hg-sans) !important;
+        }
     }
 }

@@ -24,9 +24,11 @@
 - **代码**使用与所选版本对应的 [Source Code Pro](https://github.com/adobe-fonts/source-code-pro) 或 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)。
 - **表情符号**优先使用 [Twemoji Mozilla](https://github.com/mozilla/twemoji-colr)，再依次尝试 Apple Color Emoji 和 Segoe UI Emoji。
 
-### 维基站点的正文
+### 对话和百科站点
 
-维基百科、维基词典和维基文库的所有语言版本（含移动版）都使用衬线字体。页面或段落的语言标记决定字体选择。
+Claude、ChatGPT 和 Gemini 的回答正文使用衬线字体。提问、消息输入框和界面使用无衬线字体。
+
+维基百科、维基词典和维基文库的所有语言版本（含移动版）以及[萌娘百科](https://zh.moegirl.org.cn/)整站使用衬线字体。页面或段落的语言标记决定字体选择。
 
 - 简体中文、繁体中文和日文使用下表中的衬线字体。
 - 其他语言的半角和全角英文字母与数字优先使用筑紫明朝（FOT-TsukuMin Pr6N）。标点、其他字符及缺字依次回退到 Georgia、Times New Roman 和浏览器默认衬线字体。
