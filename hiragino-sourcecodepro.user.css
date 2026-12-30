@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name         hiragino
 @namespace    hiragino
-@version      2.0.0
+@version      2.0.1
 @preprocessor default
 ==/UserStyle== */
 
@@ -54,11 +54,51 @@
 @font-face { font-family: "HG Sans JA"; font-weight: 900; src: local("HiraKakuStdN-W8"), local("HiraginoSans-W8"), local("Hiragino Sans W8"); }
 @font-face { font-family: "HG Sans JA"; font-weight: 1000; src: local("HiraKakuStdN-W9"), local("HiraginoSans-W9"), local("Hiragino Sans W9"); }
 
-/* 中西文共用的筑紫明朝别名只覆盖半角和全角英数字，标点由后续字体提供。 */
-@font-face { font-family: "HG Serif Latin"; font-weight: 300; src: local("TsukuMinPr6N-L"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A, U+FF10-FF19, U+FF21-FF3A, U+FF41-FF5A; }
-@font-face { font-family: "HG Serif Latin"; font-weight: 400; src: local("TsukuMinPr6N-R"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A, U+FF10-FF19, U+FF21-FF3A, U+FF41-FF5A; }
-@font-face { font-family: "HG Serif Latin"; font-weight: 500 600; src: local("TsukuMinPr6N-M"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A, U+FF10-FF19, U+FF21-FF3A, U+FF41-FF5A; }
-@font-face { font-family: "HG Serif Latin"; font-weight: 700; src: local("TsukuMinPr6N-D"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A, U+FF10-FF19, U+FF21-FF3A, U+FF41-FF5A; }
+/* 仅供代码使用。0.6em × 91.667% ≈ 0.55em，冬青黑全角字宽为 1.1em。 */
+@font-face { font-family: "HG Code Latin"; font-weight: 400; size-adjust: 91.667%; src: local("SourceCodePro-Regular"), local("Source Code Pro Regular"), local("Source Code Pro"); }
+@font-face { font-family: "HG Code Latin"; font-style: italic; font-weight: 400; size-adjust: 91.667%; src: local("SourceCodePro-Italic"), local("Source Code Pro Italic"); }
+@font-face { font-family: "HG Code Latin"; font-weight: 700; size-adjust: 91.667%; src: local("SourceCodePro-Bold"), local("Source Code Pro Bold"); }
+@font-face { font-family: "HG Code Latin"; font-style: italic; font-weight: 700; size-adjust: 91.667%; src: local("SourceCodePro-BoldItalic"), local("Source Code Pro Bold Italic"); }
+
+@font-face { font-family: "HG Code SC"; font-weight: 100; size-adjust: 110%; src: local("HiraginoSansGBStd-W0"), local("Hiragino Sans GB Std W0"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code SC"; font-weight: 200; size-adjust: 110%; src: local("HiraginoSansGBStd-W1"), local("Hiragino Sans GB Std W1"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code SC"; font-weight: 300; size-adjust: 110%; src: local("HiraginoSansGBStd-W2"), local("Hiragino Sans GB Std W2"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code SC"; font-weight: 400; size-adjust: 110%; src: local("HiraginoSansGBStd-W3"), local("Hiragino Sans GB Std W3"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code SC"; font-weight: 500; size-adjust: 110%; src: local("HiraginoSansGBStd-W4"), local("Hiragino Sans GB Std W4"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code SC"; font-weight: 600; size-adjust: 110%; src: local("HiraginoSansGBStd-W5"), local("Hiragino Sans GB Std W5"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code SC"; font-weight: 700; size-adjust: 110%; src: local("HiraginoSansGBStd-W6"), local("Hiragino Sans GB Std W6"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code TC"; font-weight: 400; size-adjust: 110%; src: local("HiraginoSansTC-W3"), local("Hiragino Sans TC W3"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code TC"; font-weight: 700; size-adjust: 110%; src: local("HiraginoSansTC-W6"), local("Hiragino Sans TC W6"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code JA"; font-weight: 100; size-adjust: 110%; src: local("HiraKakuStdN-W0"), local("HiraginoSans-W0"), local("Hiragino Sans W0"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code JA"; font-weight: 200; size-adjust: 110%; src: local("HiraKakuStdN-W1"), local("HiraginoSans-W1"), local("Hiragino Sans W1"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code JA"; font-weight: 300; size-adjust: 110%; src: local("HiraKakuStdN-W2"), local("HiraginoSans-W2"), local("Hiragino Sans W2"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code JA"; font-weight: 400; size-adjust: 110%; src: local("HiraginoSansPr6N-W3"), local("HiraKakuStdN-W3"), local("HiraginoSans-W3"), local("Hiragino Sans W3"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code JA"; font-weight: 500; size-adjust: 110%; src: local("HiraKakuStdN-W4"), local("HiraginoSans-W4"), local("Hiragino Sans W4"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code JA"; font-weight: 600; size-adjust: 110%; src: local("HiraKakuStdN-W5"), local("HiraginoSans-W5"), local("Hiragino Sans W5"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code JA"; font-weight: 700; size-adjust: 110%; src: local("HiraginoSansPr6N-W6"), local("HiraKakuStdN-W6"), local("HiraginoSans-W6"), local("Hiragino Sans W6"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code JA"; font-weight: 800; size-adjust: 110%; src: local("HiraKakuStdN-W7"), local("HiraginoSans-W7"), local("Hiragino Sans W7"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code JA"; font-weight: 900; size-adjust: 110%; src: local("HiraKakuStdN-W8"), local("HiraginoSans-W8"), local("Hiragino Sans W8"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+@font-face { font-family: "HG Code JA"; font-weight: 1000; size-adjust: 110%; src: local("HiraKakuStdN-W9"), local("HiraginoSans-W9"), local("Hiragino Sans W9"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE10-FE1F, U+FE30-FE4F, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF; }
+
+/* 全角英数字单独匹配筑紫明朝，避免斜体请求落到其他中文字体。 */
+@font-face { font-family: "HG Serif Wide"; font-weight: 300; src: local("TsukuMinPr6N-L"); unicode-range: U+FF10-FF19, U+FF21-FF3A, U+FF41-FF5A; }
+@font-face { font-family: "HG Serif Wide"; font-weight: 400; src: local("TsukuMinPr6N-R"); unicode-range: U+FF10-FF19, U+FF21-FF3A, U+FF41-FF5A; }
+@font-face { font-family: "HG Serif Wide"; font-weight: 500 600; src: local("TsukuMinPr6N-M"); unicode-range: U+FF10-FF19, U+FF21-FF3A, U+FF41-FF5A; }
+@font-face { font-family: "HG Serif Wide"; font-weight: 700; src: local("TsukuMinPr6N-D"); unicode-range: U+FF10-FF19, U+FF21-FF3A, U+FF41-FF5A; }
+
+/* 半角英数字正体。 */
+@font-face { font-family: "HG Serif Latin"; font-weight: 300; src: local("TsukuMinPr6N-L"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
+@font-face { font-family: "HG Serif Latin"; font-weight: 400; src: local("TsukuMinPr6N-R"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
+@font-face { font-family: "HG Serif Latin"; font-weight: 500 600; src: local("TsukuMinPr6N-M"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
+@font-face { font-family: "HG Serif Latin"; font-weight: 700; src: local("TsukuMinPr6N-D"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
+
+/* 半角英数字使用原生斜体。Georgia 以常规斜体和粗斜体分别回退。 */
+@font-face { font-family: "HG Serif Latin"; font-style: italic; font-weight: 400; src: local("NewYorkSmall-RegularItalic"), local("New York Small Regular Italic"), local("Georgia-Italic"), local("Georgia Italic"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
+@font-face { font-family: "HG Serif Latin"; font-style: italic; font-weight: 500; src: local("NewYorkSmall-MediumItalic"), local("New York Small Medium Italic"), local("Georgia-Italic"), local("Georgia Italic"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
+@font-face { font-family: "HG Serif Latin"; font-style: italic; font-weight: 600; src: local("NewYorkSmall-SemiboldItalic"), local("New York Small Semibold Italic"), local("Georgia-BoldItalic"), local("Georgia Bold Italic"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
+@font-face { font-family: "HG Serif Latin"; font-style: italic; font-weight: 700; src: local("NewYorkSmall-BoldItalic"), local("New York Small Bold Italic"), local("Georgia-BoldItalic"), local("Georgia Bold Italic"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
+@font-face { font-family: "HG Serif Latin"; font-style: italic; font-weight: 800; src: local("NewYorkSmall-HeavyItalic"), local("New York Small Heavy Italic"), local("Georgia-BoldItalic"), local("Georgia Bold Italic"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
+@font-face { font-family: "HG Serif Latin"; font-style: italic; font-weight: 900; src: local("NewYorkSmall-BlackItalic"), local("New York Small Black Italic"), local("Georgia-BoldItalic"), local("Georgia Bold Italic"); unicode-range: U+0030-0039, U+0041-005A, U+0061-007A; }
 
 /* 文鼎书苑宋采用定宽标点。简繁字体共享相同的字重映射。 */
 @font-face { font-family: "HG Serif SC Text"; font-weight: 400; src: local("ARSYSongG30TextH32-MD"), local("AR SYSongG30 Text H32 MD"); }
@@ -112,6 +152,7 @@
 
 /* CSS 变量在声明处求值。每个语言边界都重新组合字体，允许嵌套切换。 */
 :root, [lang] {
+    --hg-code-cjk: "HG Code SC";
     --hg-cjk: var(--hg-sc), var(--hg-ja), var(--hg-tc);
     --hg-code-fallback: "Source Han Mono";
     /* 每个语言边界重新选择书苑宋字面，清除上层的日文或西文覆盖。 */
@@ -122,7 +163,8 @@
     --hg-serif: initial;
     --hg-sans: var(--hg-emoji), "SF Pro Text", "Segoe UI", var(--hg-cjk),
         "Source Han Sans VF", var(--hg-symbols), sans-serif;
-    --hg-mono: var(--hg-emoji), "Source Code Pro", "Consolas", var(--hg-cjk),
+    --hg-mono: var(--hg-emoji), "HG Code Latin", "Source Code Pro", "Consolas",
+        var(--hg-code-cjk), var(--hg-cjk),
         var(--hg-code-fallback), var(--hg-symbols), monospace;
     --hg-prose: var(--hg-sans);
 }
@@ -132,6 +174,7 @@
     :lang(cmn-Hant), :lang(zh-cmn-Hant), :lang(yue), :lang(zh-yue-Hant)
 ) {
     /* 保留原来的繁体 → 日文 → 简体顺序。 */
+    --hg-code-cjk: "HG Code TC";
     --hg-cjk: var(--hg-tc), var(--hg-ja), var(--hg-sc);
     --hg-text: "HG Serif TC Text", "AR SYSongU30 Text H32";
     --hg-h16: "HG Serif TC H16", "AR SYSongB5HK Display H16";
@@ -140,6 +183,7 @@
 }
 
 :is(:root, [lang]):lang(ja) {
+    --hg-code-cjk: "HG Code JA";
     --hg-cjk: var(--hg-ja), var(--hg-tc), var(--hg-sc);
     --hg-code-fallback: "Source Han Code JP";
     --hg-serif: var(--hg-emoji), "HG Serif JA", "FOT-TsukuMin Pr6N", "FOT-UDMincho Pr6N", "A-OTF UD Reimin Pr6N", "Source Han Serif VF", "Yu Mincho", "MS Mincho", var(--hg-symbols), serif;
@@ -172,6 +216,7 @@
              .blob-code-inner, .blob-num, .commit-ref, .sha, .sha-block) {
         &, & * {
             font-family: var(--hg-mono) !important;
+            text-spacing-trim: space-all;
         }
     }
 }
@@ -190,7 +235,7 @@
 }
 
 :root, [lang], h1, h2, h3, h4, h5, h6 {
-    --hg-reading: var(--hg-serif, var(--hg-emoji), "HG Serif Latin", var(--hg-song-face),
+    --hg-reading: var(--hg-serif, var(--hg-emoji), "HG Serif Latin", "HG Serif Wide", var(--hg-song-face),
         var(--hg-song-fallback), var(--hg-symbols), serif);
 }
 
@@ -206,7 +251,7 @@
     domain("zh.moegirl.org.cn") {
     /* 以内容语言为准，允许同一篇词条在中日文和西文之间切换。 */
     :is(:root, [lang]):not(:lang(zh), :lang(cmn), :lang(yue), :lang(ja)) {
-        --hg-serif: var(--hg-emoji), "HG Serif Latin", Georgia, "Times New Roman", serif;
+        --hg-serif: var(--hg-emoji), "HG Serif Latin", "HG Serif Wide", Georgia, "Times New Roman", serif;
     }
 }
 
