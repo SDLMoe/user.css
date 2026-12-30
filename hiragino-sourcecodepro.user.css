@@ -281,7 +281,12 @@
     /* 只切换回答内容。工具栏、引用按钮和提问保留界面字体。 */
     @scope (
         .font-claude-response, .standard-markdown:not([data-testid="user-message"] *),
-        [data-message-author-role="assistant"] .markdown,
+        [data-message-author-role="assistant"],
+        /* ChatGPT 临时聊天的流式段落可能没有消息角色或 Markdown 容器。 */
+        p[data-d-component="text"][data-d-text-flow]:not(
+            :is([data-turn="user"], [data-message-author-role="user"], [data-testid="user-message"],
+                [contenteditable="true"], button, [role="button"], [role="toolbar"], nav, menu) *
+        ),
         model-response message-content, model-response .markdown,
         .model-response-text
     ) {
