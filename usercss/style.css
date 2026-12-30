@@ -19,7 +19,7 @@
     --hg-h32: "HG Serif SC H32", "AR SYSongGB Display H32";
     --hg-song-fallback: "Source Han Serif SC VF", "Songti SC", "SimSun";
     --hg-cyrillic: "HG Cyrillic Times", "HG Cyrillic Georgia";
-    --hg-latin: "HG Serif Western", var(--hg-cyrillic);
+    --hg-latin: "HG Serif Lower", "HG Serif Western", var(--hg-cyrillic);
     --hg-serif: initial;
     --hg-code-serif: var(--hg-text), var(--hg-song-fallback);
     --hg-sans: var(--hg-emoji), "SF Pro Text", "Segoe UI", var(--hg-cjk),
@@ -31,7 +31,7 @@
 
 /* 保留中日文标点，嵌套的西文段落重新启用扩展字符范围。 */
 :is(:root, [lang]):is(:lang(zh), :lang(cmn), :lang(yue), :lang(ja)) {
-    --hg-latin: "HG Serif Latin", var(--hg-cyrillic);
+    --hg-latin: "HG Serif Lower", "HG Serif Latin", var(--hg-cyrillic);
 }
 
 :is(:root, [lang]):is(

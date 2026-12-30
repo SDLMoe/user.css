@@ -25,6 +25,11 @@ LATIN_LETTERS = (
     "U+0192", "U+FB00-FB04",
 )
 LATIN = ("U+0021-007E", *LATIN_LETTERS)
+LATIN_LOWER = (
+    "U+0061-007A", "U+00DF-00F6", "U+00F8-00FF", "U+0107", "U+010D",
+    "U+0111", "U+011F", "U+0131", "U+0142", "U+0153", "U+015F", "U+0161",
+    "U+017E", "U+0192", "U+FB00-FB04",
+)
 WESTERN = (
     *LATIN, "U+0020", "U+00A1-00A9", "U+00AB", "U+00AD-00B0",
     "U+00B2-00B9", "U+00BB-00BF", "U+02BC",
@@ -91,11 +96,12 @@ TIMES = ("TimesNewRomanPSMT", "Times New Roman")
 TIMES_ITALIC = ("TimesNewRomanPS-ItalicMT", "Times New Roman Italic")
 CYRILLIC = ("U+0400-04FF",)
 
+BOOK = ("RoGaramond-Book", "RoGaramond Book")
+BOOK_ITALIC = ("RoGaramond-BookItalic", "RoGaramond Book Italic")
 GARAMOND = (
     # 仅声明常规字重，让浏览器分别从正体和斜体合成粗体。
-    FontFace(("RoGaramond-Book", "RoGaramond Book", *TIMES), 400),
-    FontFace(("RoGaramond-BookItalic", "RoGaramond Book Italic", *TIMES_ITALIC),
-             400, italic=True),
+    FontFace((*BOOK, *TIMES)),
+    FontFace((*BOOK_ITALIC, *TIMES_ITALIC), italic=True),
 )
 
 COMMON = (
@@ -104,6 +110,11 @@ COMMON = (
     FontFamily("Hiragino User Segoe Emoji", (FontFace(("Segoe UI Emoji", "SegoeUIEmoji")),), EMOJI),
     *SANS.values(),
     FontFamily("HG Serif Wide", TSUKU, WIDE),
+    # 缩放只作用于 RoGaramond，缺字或未安装时沿用下一级的原尺寸。
+    FontFamily("HG Serif Lower", (
+        FontFace(BOOK, size_adjust=106),
+        FontFace(BOOK_ITALIC, italic=True, size_adjust=106),
+    ), LATIN_LOWER),
     FontFamily("HG Serif Latin", GARAMOND, LATIN),
     FontFamily("HG Serif Western", GARAMOND, WESTERN),
     FontFamily("HG Cyrillic Georgia", (
