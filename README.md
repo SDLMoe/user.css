@@ -19,8 +19,9 @@ python3 preview.py
 ## 安装
 
 1. 安装浏览器扩展 [Stylus](https://add0n.com/stylus.html)，按需安装下方的本机字体。
-2. 从 [GitHub Releases](https://github.com/SDLMoe/user.css/releases) 选择一份 `.generated.user.css`。如果尚未发布，请按下方步骤自行生成。
-3. 将文件的完整内容粘贴到 Stylus 的 UserCSS 编辑器中，保存并启用。只需启用一个版本。
+2. 从 [GitHub Releases](https://github.com/SDLMoe/user.css/releases) 下载所需的 `.generated.user.css` 文件，或按下方步骤自行生成。
+3. 将本地 `.generated.user.css` 文件拖到浏览器的**标签栏**。如果 Firefox 只显示源码，请查看文末的权限提示。
+4. 在弹出的 Stylus 安装页点击「安装样式」。只需启用一个版本。
 
 ### 自行生成
 
@@ -61,4 +62,9 @@ python3 generate.py
 
 </details>
 
-> **Firefox 字体未生效？** 隐私窗口或严格跟踪保护可能会[限制网站访问本机字体](https://support.mozilla.org/zh-CN/kb/firefox-protection-against-fingerprinting)。可先在普通窗口中对比。
+> [!NOTE]
+> **Firefox 用户注意**
+>
+> **拖入本地文件后只显示源码？** [Firefox 153 起](https://blog.mozilla.org/addons/2026/07/23/firefox-153-webextensions-api-updates/)，扩展默认无法访问本地文件。打开 `about:addons`，选择 **Stylus → 权限和数据**，开启「访问计算机上的本地文件」，再将 `.user.css` 文件拖到浏览器标签栏。
+>
+> **安装后字体未生效？** 隐私窗口或严格跟踪保护可能会[限制网站访问本机字体](https://support.mozilla.org/zh-CN/kb/firefox-protection-against-fingerprinting)。可先在普通窗口中对比。
