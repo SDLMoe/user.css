@@ -1,21 +1,27 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-sed -e "s/.*@version.*/@version $(date -u +'%Y-%m-%d')/g" hiragino.user.css > hiragino-sourcecodepro.user.css
+cd -- "$(dirname -- "$0")" || exit 1
+source_css=hiragino-sourcecodepro.user.css
+output=hiragino-jbmono.user.css
 
-sed -e "s/Source Code Pro/JetBrains Mono/g" hiragino-sourcecodepro.user.css > hiragino-jbmono.user.css
+# Publish only after the source contains exactly one expected font stack.
+tmp=$(mktemp "./$output.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
 
-cat << EOF >> hiragino-sourcecodepro.user.css
+awk '
+    /^[[:space:]]*--hg-mono[[:space:]]*:/ {
+        declarations++
+        changes += sub(/"Source Code Pro"/, "\"JetBrains Mono\"")
+    }
+    { print }
+    END {
+        if (declarations != 1 || changes != 1) {
+            print "Expected one --hg-mono declaration with Source Code Pro" > "/dev/stderr"
+            exit 1
+        }
+    }
+' "$source_css" > "$tmp"
 
-@font-face {
-    font-family: "JetBrains Mono";
-    src: local("Source Code Pro");
-}
-EOF
-
-cat << EOF >> hiragino-jbmono.user.css
-
-@font-face {
-    font-family: "Source Code Pro";
-    src: local("JetBrains Mono");
-}
-EOF
+chmod 644 "$tmp"
+mv -f "$tmp" "$output"

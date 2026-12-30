@@ -1,34 +1,47 @@
 # user.css
 
-Use Hiragino Font Family for websites.
+为网页正文、代码和表情符号设置字体。样式会根据页面或段落的语言标记，为简体中文、繁体中文和日文选择对应的字形。
 
-## Install
+## 安装
 
-It would be installed on any CSS managers that support LESS,
-e.g. [Stylus](https://add0n.com/stylus.html).
+先安装浏览器扩展 [Stylus](https://add0n.com/stylus.html)，再根据喜欢的代码字体选择一个版本，点击链接安装。两个版本只有代码首选字体不同。
 
-Two ui-monospace font configuration are provided, click the link to install:
+- [安装 Source Code Pro 版](https://github.com/SDLMoe/user.css/raw/master/hiragino-sourcecodepro.user.css)
+- [安装 JetBrains Mono 版](https://github.com/SDLMoe/user.css/raw/master/hiragino-jbmono.user.css)
 
-- [Source Code Pro](https://github.com/SDLMoe/user.css/raw/master/hiragino-sourcecodepro.user.css)
-- [JetBrains Mono](https://github.com/SDLMoe/user.css/raw/master/hiragino-jbmono.user.css)
+## 所需字体
 
-## Required Fonts
+样式只使用本机字体，不会自动下载字体。按常用语言和所选版本安装即可。遇到字体未安装或缺字时，浏览器会依次尝试备用字体。
 
-- Hiragino Fonts Family including GB and TC, called CNS on macOS. _(preinstalled on macOS)_
-- Apple
-  - [San Francisco](https://developer.apple.com/fonts/), aka SF, including `SF Pro Text`, etc.
-  - [New York](https://developer.apple.com/fonts/), including `New York Small`, etc.
+- **西文正文**使用 [SF Pro Text](https://developer.apple.com/fonts/)。
+- **代码**使用与所选版本对应的 [Source Code Pro](https://github.com/adobe-fonts/source-code-pro) 或 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)。
+- **表情符号**优先使用 [Twemoji Mozilla](https://github.com/mozilla/twemoji-colr)，再依次尝试 Apple Color Emoji 和 Segoe UI Emoji。
 
-> For Source Han, the `.ttc` (Super OTC) is recommended. _(needs OS support)_
+### 维基站点的正文
 
-- Adobe
-  - [Source Han Serif](https://github.com/adobe-fonts/source-han-serif)
-  - [Source Han Code JP](https://github.com/adobe-fonts/source-han-code-jp)
-  - [Source Han Mono](https://github.com/adobe-fonts/source-han-mono)
-- Adobe
-  - [Source Code Pro](https://github.com/adobe-fonts/source-code-pro)
-- JetBrains
-  - [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)
-- Emoji
-  - [Twemoji Mozilla](https://github.com/mozilla/twemoji-colr)
-  - Apple Color Emoji - _(preinstalled on macOS)_
+维基百科、维基词典和维基文库的所有语言版本（含移动版）都使用衬线字体。页面或段落的语言标记决定字体选择。
+
+- 简体中文、繁体中文和日文使用下表中的衬线字体。
+- 其他语言依次尝试 New York Small、Georgia 和 Times New Roman。缺字时使用浏览器为相应语言选择的衬线字体。
+
+代码仍使用所选版本的等宽字体。
+
+### 中文和日文字体
+
+一般网页使用无衬线字体。括号内列出样式使用的字重。
+
+| 语言 | 无衬线字体 | 衬线字体 |
+| --- | --- | --- |
+| 简体中文 | Hiragino Sans GB Std（W0–W6） | UD Reimin SC Gb6（L、R、M、B、EB、H） |
+| 繁体中文 | Hiragino Sans TC（W3、W6） | UD Reimin TC B5HK（L、R、M、B、EB、H） |
+| 日文 | Hiragino Kaku Gothic StdN（W0–W9）和 Hiragino Sans Pr6N（W3、W6） | FOT-TsukuMin Pr6N（L、R、M、D） |
+
+日文无衬线字体在正文（W3）和粗体（W6）下优先使用 Pr6N，其余字重优先使用 StdN。只安装 StdN 也能覆盖全部十档字重。
+
+### 备用字体（可选）
+
+- **中文和日文正文**可使用[思源黑体](https://github.com/adobe-fonts/source-han-sans)和[思源宋体](https://github.com/adobe-fonts/source-han-serif)的可变字体版本。
+- **日文衬线字体**缺字时，依次尝试 FOT-UDMincho Pr6N、A-OTF UD Reimin Pr6N，再使用思源宋体。
+- **代码中的中日文字符**可分别使用 [Source Han Mono](https://github.com/adobe-fonts/source-han-mono) 和 [Source Han Code JP](https://github.com/adobe-fonts/source-han-code-jp)。
+
+样式也会尝试本机可用的系统字体，包括 macOS 上的 Hiragino Sans GB 和 Songti，以及 Windows 上的 Segoe UI、Consolas、微软雅黑、微软正黑体和 Yu Gothic。
