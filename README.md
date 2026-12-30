@@ -55,7 +55,7 @@ Claude、ChatGPT 和 Gemini 的回答正文使用衬线字体。提问、消息�
 
 常用 CSS 字重 100–400 对应 MD，500–600 对应 DB，700、800、900 分别对应 BD、EB、HV。缺字时简体优先使用思源宋体 SC VF，繁体优先使用思源宋体 TC VF。
 
-简繁中文和西文的衬线正文中，半角英文字母和数字的正体使用筑紫明朝（FOT-TsukuMin Pr6N），斜体优先使用 New York Small Italic，缺少对应字重时回退到 Georgia Italic 或 Georgia Bold Italic。全角英数字保留筑紫明朝，中文汉字和标点沿用中文字体。
+简繁中文和西文的衬线正文中，半角英文字母和数字的正体使用筑紫明朝（FOT-TsukuMin Pr6N），斜体使用 New York 可变斜体（`NewYorkItalic.ttf`），光学尺寸固定为 `opsz 72`。该字体不可用时，常规斜体和粗斜体分别回退到 Georgia Italic 和 Georgia Bold Italic。全角英数字保留筑紫明朝，中文汉字和标点沿用中文字体。
 
 日文无衬线字体在正文（W3）和粗体（W6）下优先使用 Pr6N，其余字重优先使用 StdN。只安装 StdN 也能覆盖全部十档字重。
 
