@@ -213,7 +213,7 @@
 
     /* 代码中的高亮节点也使用所在语言的等宽栈。 */
     body :is(code, pre, kbd, samp, .text-mono, .input-monospace,
-             .blob-code-inner, .blob-num, .commit-ref, .sha, .sha-block) {
+             .react-code-text, .blob-code-inner, .blob-num, .commit-ref, .sha, .sha-block) {
         &, & * {
             font-family: var(--hg-mono) !important;
             text-spacing-trim: space-all;
