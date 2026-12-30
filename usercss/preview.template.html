@@ -36,7 +36,10 @@ code em { color: #596f68 }
 code b { color: #98452e }
 code span { color: #116559 }
 .reading:lang(en) { --hg-serif: var(--hg-emoji), var(--hg-latin), "HG Serif Wide", Georgia, "Times New Roman", serif; font-size: 22px }
-.reading, .reading :is(h2,h3) { --hg-prose: var(--hg-reading) }
+.reading, .reading :is(h2,h3) {
+    --hg-prose: var(--hg-reading);
+    --hg-italic-spacing: var(--hg-reading-italic-spacing);
+}
 .reading small { --hg-prose: var(--hg-font-prose) }
 @media (max-width: 560px) {
     body { padding-top: 18px }

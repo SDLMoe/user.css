@@ -1,4 +1,6 @@
 :root {
+    --hg-reading-italic-spacing: 0.02em;
+    --hg-sans-italic-spacing: initial;
     --hg-emoji: "Hiragino User Twemoji", "Hiragino User Apple Emoji", "Hiragino User Segoe Emoji";
     --hg-sc: "HG Sans SC", "Hiragino Sans GB Std", "Hiragino Sans GB", "Hiragino Sans Pr6N", "Microsoft YaHei";
     --hg-tc: "HG Sans TC", "Hiragino Sans TC", "Hiragino Sans CNS", "Hiragino Sans Pr6N", "Microsoft JhengHei";
@@ -74,12 +76,19 @@
         font-family: var(--hg-prose) !important;
     }
 
+    body :is(i, em, cite) {
+        letter-spacing: var(--hg-italic-spacing, revert-layer);
+    }
+
     /* 代码中的高亮节点也使用所在语言的等宽栈。 */
     body :is(code, pre, kbd, samp, .text-mono, .input-monospace,
              .react-code-text, .blob-code-inner, .blob-num, .commit-ref, .sha, .sha-block) {
         &, & * {
             font-family: var(--hg-mono) !important;
             text-spacing-trim: space-all;
+        }
+        :is(i, em, cite) &, & :is(i, em, cite) {
+            letter-spacing: normal;
         }
     }
 }
@@ -99,6 +108,7 @@
 
 :root, [lang], h1, h2, h3, h4, h5, h6 {
     --hg-prose: var(--hg-font-prose);
+    --hg-italic-spacing: var(--hg-font-italic-spacing);
     --hg-reading: var(--hg-serif, var(--hg-emoji), var(--hg-latin), "HG Serif Wide", var(--hg-song-face),
         var(--hg-song-fallback), var(--hg-symbols), serif);
 }
@@ -108,6 +118,7 @@
                url-prefix("http://datatracker.ietf.org/doc/") {
     :root, [lang], h1, h2, h3, h4, h5, h6 {
         --hg-prose: var(--hg-mono);
+        --hg-italic-spacing: initial;
     }
 }
 
@@ -125,6 +136,7 @@
     regexp("https?://(zh|en|zh-yue|yue|www)\\.moegirl\\.org/.*") {
     :root, [lang], h1, h2, h3, h4, h5, h6 {
         --hg-prose: var(--hg-reading);
+        --hg-italic-spacing: var(--hg-reading-italic-spacing);
     }
 }
 
@@ -143,12 +155,14 @@
     ) {
         :scope, [lang], h1, h2, h3, h4, h5, h6 {
             --hg-prose: var(--hg-reading);
+            --hg-italic-spacing: var(--hg-reading-italic-spacing);
         }
 
         :is(button, [role="button"], [role="toolbar"], nav, menu, input, textarea, select,
             [data-message-author-role="user"], [data-testid="user-message"], user-query) {
             &, & :is([lang], h1, h2, h3, h4, h5, h6) {
                 --hg-prose: var(--hg-font-prose);
+                --hg-italic-spacing: var(--hg-font-italic-spacing);
             }
         }
     }

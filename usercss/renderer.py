@@ -158,6 +158,7 @@ def profile_css(axis: str, profile: FontProfile, *, preview: bool = False,
 }}
 {root}, {root} :where([lang], h1, h2, h3, h4, h5, h6) {{
     --hg-font-{axis}: var(--hg-{stack.text});
+    --hg-font-italic-spacing: var(--hg-{stack.text}-italic-spacing);
     --hg-code-tail: var(--hg-{stack.code_fallback});
 }}"""
 

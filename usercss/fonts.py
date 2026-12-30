@@ -15,17 +15,20 @@ CJK = (
     "U+FE30-FE4F", "U+FF01-FF60", "U+FFE0-FFE6", "U+20000-323AF",
 )
 WIDE = ("U+FF10-FF19", "U+FF21-FF3A", "U+FF41-FF5A")
-ASCII_VISIBLE = ("U+0021-007E",)
-# Book 和 Book Italic 共有的西文字符。中日文段落只接管可见 ASCII。
+# Book 和 Book Italic 都支持的扩展拉丁字母和连字，供中日文混排与西文共用。
+LATIN_LETTERS = (
+    "U+00AA", "U+00BA", "U+00C0-00D6", "U+00D8-00F6", "U+00F8-00FF",
+    "U+0106-0107", "U+010C-010D", "U+0111", "U+011E-011F", "U+0130-0131",
+    "U+0141-0142", "U+0152-0153", "U+015E-0161", "U+0178", "U+017D-017E",
+    "U+0192", "U+FB00-FB04",
+)
+LATIN = ("U+0021-007E", *LATIN_LETTERS)
 WESTERN = (
-    "U+0020-007E", "U+00A1-00AB", "U+00AD-00B0", "U+00B2-00D6",
-    "U+00D8-00F6", "U+00F8-00FF", "U+0106-0107", "U+010C-010D",
-    "U+0111", "U+011E-011F", "U+0130-0131", "U+0141-0142", "U+0152-0153",
-    "U+015E-0161", "U+0178", "U+017D-017E", "U+0192", "U+02BC",
+    *LATIN, "U+0020", "U+00A1-00A9", "U+00AB", "U+00AD-00B0",
+    "U+00B2-00B9", "U+00BB-00BF", "U+02BC",
     "U+02C6-02C7", "U+02C9", "U+02D8-02DD",
     "U+2011-2015", "U+2018-201A", "U+201C-201E", "U+2020-2022", "U+2026",
     "U+2030", "U+2032-2033", "U+2039-203A", "U+203E", "U+20AC", "U+2122",
-    "U+FB00-FB04",
 )
 
 
@@ -95,7 +98,7 @@ COMMON = (
     FontFamily("Hiragino User Segoe Emoji", (FontFace(("Segoe UI Emoji", "SegoeUIEmoji")),), EMOJI),
     *SANS.values(),
     FontFamily("HG Serif Wide", TSUKU, WIDE),
-    FontFamily("HG Serif Latin", GARAMOND, ASCII_VISIBLE),
+    FontFamily("HG Serif Latin", GARAMOND, LATIN),
     FontFamily("HG Serif Western", GARAMOND, WESTERN),
     SONG_SC,
     song("SC", "H16", "AR SYSongGB Display H16"),
