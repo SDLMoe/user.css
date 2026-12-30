@@ -36,6 +36,8 @@
 | 繁体中文 | Hiragino Sans TC（W3、W6） | UD Reimin TC B5HK（L、R、M、B、EB、H） |
 | 日文 | Hiragino Kaku Gothic StdN（W0–W9）和 Hiragino Sans Pr6N（W3、W6） | FOT-TsukuMin Pr6N（L、R、M、D） |
 
+简繁中文的衬线正文中，半角和全角的英文字母与数字优先使用筑紫明朝（FOT-TsukuMin Pr6N）。汉字和标点沿用中文字体。
+
 日文无衬线字体在正文（W3）和粗体（W6）下优先使用 Pr6N，其余字重优先使用 StdN。只安装 StdN 也能覆盖全部十档字重。
 
 ### 备用字体（可选）
