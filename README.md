@@ -9,6 +9,13 @@
 - [安装 Source Code Pro 版](https://github.com/SDLMoe/user.css/raw/master/hiragino-sourcecodepro.user.css)
 - [安装 JetBrains Mono 版](https://github.com/SDLMoe/user.css/raw/master/hiragino-jbmono.user.css)
 
+> [!NOTE]
+> **Firefox 用户注意**
+>
+> 在隐私窗口中，或将「增强型跟踪保护」设为「严格」时，Firefox 的[指纹保护](https://support.mozilla.org/zh-CN/kb/firefox-protection-against-fingerprinting)可能会拦截已安装的 SF Pro Text、JetBrains Mono 等字体，导致英文正文或代码回退到冬青黑体。
+>
+> Firefox 无法单独给一条 Stylus 样式授权。在 `about:config` 的 `privacy.fingerprintingProtection.overrides` 中添加 `-FontVisibilityBaseSystem,-FontVisibilityLangPack` 会对**所有网站**放宽字体限制，降低防指纹保护。
+
 ## 所需字体
 
 样式只使用本机字体，不会自动下载字体。按常用语言和所选版本安装即可。遇到字体未安装或缺字时，浏览器会依次尝试备用字体。
