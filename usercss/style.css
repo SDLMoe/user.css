@@ -54,6 +54,12 @@
     --hg-code-serif: var(--hg-font-ja), "FOT-UDMincho Pr6N", "A-OTF UD Reimin Pr6N", "Source Han Serif VF", "Yu Mincho", "MS Mincho";
 }
 
+/* 自动间距会跨越 @scope 边界继承，避免改变编辑器和公式的测量结果。 */
+body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
+         math, [role="math"], .katex, .MathJax, .MathJax_Display, mjx-container) {
+    text-autospace: no-autospace;
+}
+
 /* 排除整个子树，保留站点对图标、公式、图形及编辑器的字体和测量规则。 */
 @scope (:root) to (
     svg, math, [role="math"], .katex, .MathJax, .MathJax_Display, mjx-container,
@@ -64,6 +70,7 @@
 ) {
     body {
         quotes: "「" "」";
+        text-autospace: normal;
     }
 
     body, body :is(
@@ -85,6 +92,7 @@
              .react-code-text, .blob-code-inner, .blob-num, .commit-ref, .sha, .sha-block) {
         &, & * {
             font-family: var(--hg-mono) !important;
+            text-autospace: no-autospace;
             text-spacing-trim: space-all;
         }
         :is(i, em, cite) &, & :is(i, em, cite) {
@@ -116,6 +124,10 @@
 /* Stylus 按 URL 注入。只切换正文，保留代码优先级和上面的排除范围。 */
 @-moz-document url-prefix("https://datatracker.ietf.org/doc/"),
                url-prefix("http://datatracker.ietf.org/doc/") {
+    :root body {
+        text-autospace: no-autospace;
+    }
+
     :root, [lang], h1, h2, h3, h4, h5, h6 {
         --hg-prose: var(--hg-mono);
         --hg-italic-spacing: initial;
