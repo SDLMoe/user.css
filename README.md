@@ -45,6 +45,8 @@ python3 generate.py
 python3 generate.py --zh fzzhuzi --ja tsukumin --mono berkeleymonovf --prose serif
 ```
 
+更新样式后，在菜单输入 `r` 或运行 `python3 generate.py --refresh`，即可重新生成项目根目录中已有的样式。只覆盖文件名与当前矩阵完全一致的普通文件，跳过旧命名、符号链接和子目录，不补齐缺失的组合。文件内的手动修改会被覆盖。
+
 ## 字体清单
 
 样式不会下载字体。只需安装常用语言和所选版本的字体，缺字时会自动尝试备用字体。
