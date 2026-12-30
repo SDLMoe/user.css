@@ -5,12 +5,28 @@
 @preprocessor default
 ==/UserStyle== */
 
-/* 只给表情分配本地别名，避免抢占 ASCII 数字、标点和普通汉字。
-   不重定义系统字体，Twemoji 缺字或未安装时再查 Apple。 */
+/* 三个别名使用相同范围，防止 Firefox 用表情字体显示空格、数字、# 和 *。
+   键帽组合的 ASCII 基字符由浏览器处理。 */
 @font-face {
     font-family: "Hiragino User Twemoji";
     src: local("Twemoji Mozilla"), local("TwemojiMozilla");
-    unicode-range: U+231A-231B, U+23E9-23EC, U+23F0, U+23F3, U+25FD-25FE,
+    unicode-range: U+200D, U+231A-231B, U+23E9-23EC, U+23F0, U+23F3, U+25FD-25FE,
+        U+2600-27BF, U+2B1B-2B1C, U+2B50, U+2B55, U+FE0F,
+        U+1F000-1FAFF, U+E0020-E007F;
+}
+
+@font-face {
+    font-family: "Hiragino User Apple Emoji";
+    src: local("Apple Color Emoji"), local("AppleColorEmoji");
+    unicode-range: U+200D, U+231A-231B, U+23E9-23EC, U+23F0, U+23F3, U+25FD-25FE,
+        U+2600-27BF, U+2B1B-2B1C, U+2B50, U+2B55, U+FE0F,
+        U+1F000-1FAFF, U+E0020-E007F;
+}
+
+@font-face {
+    font-family: "Hiragino User Segoe Emoji";
+    src: local("Segoe UI Emoji"), local("SegoeUIEmoji");
+    unicode-range: U+200D, U+231A-231B, U+23E9-23EC, U+23F0, U+23F3, U+25FD-25FE,
         U+2600-27BF, U+2B1B-2B1C, U+2B50, U+2B55, U+FE0F,
         U+1F000-1FAFF, U+E0020-E007F;
 }
@@ -58,7 +74,7 @@
 @font-face { font-family: "HG Serif JA"; font-weight: 700; src: local("TsukuMinPr6N-D"); }
 
 :root {
-    --hg-emoji: "Hiragino User Twemoji", "Apple Color Emoji", "Segoe UI Emoji";
+    --hg-emoji: "Hiragino User Twemoji", "Hiragino User Apple Emoji", "Hiragino User Segoe Emoji";
     --hg-sc: "HG Sans SC", "Hiragino Sans GB Std", "Hiragino Sans GB", "Microsoft YaHei";
     --hg-tc: "HG Sans TC", "Hiragino Sans TC", "Hiragino Sans CNS", "Microsoft JhengHei";
     --hg-ja: "HG Sans JA", "Hiragino Sans Pr6N", "Hiragino Kaku Gothic StdN", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo";
