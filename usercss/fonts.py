@@ -112,6 +112,8 @@ SONG_TC = song("TC", "Text", "AR SYSongU30 Text H32")
 TIMES = ("TimesNewRomanPSMT", "Times New Roman")
 TIMES_ITALIC = ("TimesNewRomanPS-ItalicMT", "Times New Roman Italic")
 CYRILLIC = ("U+0400-04FF",)
+# Ŋ ŋ、IPA 扩展区、主次重音和长短音标记。
+IPA = ("U+014A-014B", "U+0250-02AF", "U+02C8", "U+02CC", "U+02D0-02D1")
 
 BOOK = ("RoGaramond-Book", "RoGaramond Book")
 BOOK_ITALIC = ("RoGaramond-BookItalic", "RoGaramond Book Italic")
@@ -140,12 +142,12 @@ COMMON = (
         FontFace(("Georgia-Bold", "Georgia Bold"), 700),
         FontFace(("Georgia-BoldItalic", "Georgia Bold Italic"), 700, italic=True),
     ), CYRILLIC),
-    FontFamily("HG Cyrillic Times", (
+    FontFamily("HG Serif Times", (
         FontFace(TIMES),
         FontFace(TIMES_ITALIC, italic=True),
         FontFace(("TimesNewRomanPS-BoldMT", "Times New Roman Bold"), 700),
         FontFace(("TimesNewRomanPS-BoldItalicMT", "Times New Roman Bold Italic"), 700, italic=True),
-    ), CYRILLIC),
+    ), (*IPA, *CYRILLIC)),
     SONG_SC,
     song("SC", "H16", "AR SYSongGB Display H16"),
     song("SC", "H32", "AR SYSongGB Display H32"),
