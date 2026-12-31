@@ -48,6 +48,9 @@ code span { color: #116559 }
     pre { font-size: 15px }
 }
 </style>
+<style id="kai-faces">
+/* kai */
+</style>
 </head>
 <body>
 <header><h1>字体预览</h1><strong>user.css</strong></header>
@@ -87,5 +90,14 @@ stops.forEach((name, i) =&gt; console.log(i + 1, name));</code></pre>
     <p><em>下一站</em>　<span lang="zh-Hant">轉乘資訊</span>　<span lang="ja"><em>各駅停車</em></span>　Platform 03　🚃 🌊 ☀️</p>
   </section>
 </main>
+<script>
+const form = document.querySelector("form");
+function syncItalicFaces() {
+    document.getElementById("kai-faces").sheet.disabled = !form.querySelector("[data-kai]:checked");
+}
+form.addEventListener("change", syncItalicFaces);
+window.addEventListener("pageshow", syncItalicFaces);
+syncItalicFaces();
+</script>
 </body>
 </html>

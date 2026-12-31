@@ -23,6 +23,7 @@ class FontFamily:
     alias: str
     faces: tuple[FontFace, ...]
     ranges: tuple[str, ...] = ()
+    kai_faces: tuple[FontFace, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -48,10 +49,16 @@ class ProseStack:
 
 
 @dataclass(frozen=True)
+class ItalicMode:
+    use_kai: bool
+
+
+@dataclass(frozen=True)
 class FontProfile:
     key: str
+    short: str
     label: str
-    stack: Union[FontStack, ChineseStack, ProseStack]
+    stack: Union[FontStack, ChineseStack, ProseStack, ItalicMode]
 
 
 @dataclass(frozen=True)
@@ -70,6 +77,7 @@ class BuildConfig:
         validate_keys(tuple(axis.key for axis in self.axes), "矩阵维度")
         for axis in self.axes:
             validate_keys(tuple(item.key for item in axis.options), axis.label)
+            validate_keys(tuple(item.short for item in axis.options), axis.label + "文件短码")
             for item in axis.options:
                 if not item.label.strip() or not item.label.isprintable() or "*/" in item.label:
                     raise ValueError(f"{axis.label} 选项名称无效：{item.key}")
@@ -151,6 +159,8 @@ def profile_css(axis: str, profile: FontProfile, *, preview: bool = False,
         return quote(family.alias)
 
     stack = profile.stack
+    if isinstance(stack, ItalicMode):
+        return [], ""
     if isinstance(stack, FontStack):
         names = ", ".join([register(stack.family), *map(quote, stack.fallbacks)])
         declarations = [f"--hg-font-{axis}: {names};"]
@@ -190,10 +200,12 @@ def render(config: BuildConfig, selected: dict[str, FontProfile], style: str, *,
     if not style.strip() or selected.keys() != {axis.key for axis in config.axes}:
         raise ValueError("公共样式为空或矩阵选择不完整")
     used_axes = set(re.findall(r"var\(\s*--hg-font-([a-z0-9]+)\s*\)", style))
-    if selected.keys() != used_axes:
-        raise ValueError(f"样式与矩阵维度不一致：{sorted(selected.keys() ^ used_axes)}")
+    font_axes = {key for key, p in selected.items() if not isinstance(p.stack, ItalicMode)}
+    if font_axes != used_axes:
+        raise ValueError(f"样式与矩阵维度不一致：{sorted(font_axes ^ used_axes)}")
     families = list(config.common)
     variables = []
+    use_kai = False
     serif_code = any(isinstance(p.stack, ProseStack) and p.stack.ja is None for p in selected.values())
     for axis in config.axes:
         profile = selected[axis.key]
@@ -201,7 +213,13 @@ def render(config: BuildConfig, selected: dict[str, FontProfile], style: str, *,
             raise ValueError(f"{axis.label} 选项无效")
         faces, rules = profile_css(axis.key, profile, serif_code=serif_code)
         families.extend(faces)
-        variables.append(rules)
+        if rules:
+            variables.append(rules)
+        if isinstance(profile.stack, ItalicMode) and profile.stack.use_kai:
+            use_kai = True
+
+    if use_kai:
+        families = [replace(f, faces=f.faces + f.kai_faces) if f.kai_faces else f for f in families]
 
     aliases = {family.alias for family in families}
     if len(aliases) != len(families):

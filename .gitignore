@@ -54,7 +54,7 @@ $RECYCLE.BIN/
 *.lnk
 
 # Local UserCSS builds
-/*.generated.user.css
+/*.gen.user.css
 /preview.html
 
 # Python

@@ -45,7 +45,8 @@ def choose(axes: tuple[MatrixAxis, ...]) -> Optional[Selection]:
 
 
 def filename(selected: Selection) -> str:
-    return f"{CONFIG.namespace(selected)}.generated.user.css"
+    stem = ".".join(selected[axis.key].short for axis in CONFIG.axes)
+    return f"{stem}.gen.user.css"
 
 
 def existing_selections() -> list[Selection]:

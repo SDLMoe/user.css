@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 from .renderer import (
-    BuildConfig, ChineseStack, FontFace, FontFamily, FontProfile, FontStack, MatrixAxis, ProseStack, Weight,
+    BuildConfig, ChineseStack, FontFace, FontFamily, FontProfile, FontStack, ItalicMode, MatrixAxis, ProseStack, Weight,
 )
 
 # Exclude ASCII digits, spaces and punctuation from all three emoji faces.
@@ -67,7 +67,7 @@ def hiragino(region: str, weights: tuple[int, ...]) -> FontFamily:
             suffix = {"SC": "GB Std", "TC": "TC"}[region]
             names = (f"HiraginoSans{suffix.replace(' ', '')}-W{index}", f"Hiragino Sans {suffix} W{index}")
         faces.append(FontFace(names, (index + 1) * 100))
-    return FontFamily(f"HG Sans {region}", tuple(faces) + (KYOKASHO if region == "JA" else KAI))
+    return FontFamily(f"HG Sans {region}", tuple(faces), kai_faces=KYOKASHO if region == "JA" else KAI)
 
 
 SANS = {
@@ -86,7 +86,7 @@ def song(region: str, role: str, family: str) -> FontFamily:
     return FontFamily(f"HG Serif {region} {role}", tuple(
         FontFace((f"{ps}-{suffix}", f"{family} {suffix}"), weight)
         for weight, suffix in weights
-    ) + KAI)
+    ), kai_faces=KAI)
 
 
 TSUKU = tuple(
@@ -102,7 +102,7 @@ HON = tuple(
 )
 
 def code_family(region: str, family: FontFamily) -> FontFamily:
-    faces = tuple(replace(face, size_adjust=110) for face in family.faces if not face.italic)
+    faces = tuple(replace(face, size_adjust=110) for face in family.faces)
     return FontFamily(f"HG Code {region}", faces, CJK)
 
 
@@ -157,12 +157,12 @@ COMMON = (
 )
 
 
-def mono(key: str, family: str, faces: tuple[FontFace, ...]) -> FontProfile:
+def mono(key: str, short: str, family: str, faces: tuple[FontFace, ...]) -> FontProfile:
     scaled = tuple(replace(face, size_adjust=CODE_SCALE) for face in faces)
-    return FontProfile(key, family, FontStack(FontFamily("HG Code Latin", scaled), (family, "Consolas")))
+    return FontProfile(key, short, family, FontStack(FontFamily("HG Code Latin", scaled), (family, "Consolas")))
 
 
-def static_mono(key: str, family: str) -> FontProfile:
+def static_mono(key: str, short: str, family: str) -> FontProfile:
     faces = []
     for suffix, weight, italic in (
         ("Regular", 400, False), ("Italic", 400, True),
@@ -172,12 +172,12 @@ def static_mono(key: str, family: str) -> FontProfile:
         if suffix == "Regular":
             names += (family,)
         faces.append(FontFace(names, weight, italic))
-    return mono(key, family, tuple(faces))
+    return mono(key, short, family, tuple(faces))
 
 
-def mincho(key: str, label: str, faces: tuple[FontFace, ...], fallback: str) -> FontProfile:
-    family = FontFamily("HG Serif JA", faces + KYOKASHO)
-    return FontProfile(key, label, FontStack(family, (fallback,), code_family("Mincho", family)))
+def mincho(key: str, short: str, label: str, faces: tuple[FontFace, ...], fallback: str) -> FontProfile:
+    family = FontFamily("HG Serif JA", faces, kai_faces=KYOKASHO)
+    return FontProfile(key, short, label, FontStack(family, (fallback,), code_family("Mincho", family)))
 
 
 def founder(ps: str, family: str, weights: tuple[tuple[Weight, str], ...]) -> ChineseStack:
@@ -185,41 +185,45 @@ def founder(ps: str, family: str, weights: tuple[tuple[Weight, str], ...]) -> Ch
         FontFace((f"FZFW-{ps}-{suffix}--GB1-0", f"FZFW {family} {suffix}"), weight)
         for weight, suffix in weights
     )
-    primary = FontFamily("HG Serif ZH", faces + KAI)
+    primary = FontFamily("HG Serif ZH", faces, kai_faces=KAI)
     return ChineseStack(primary, code_family("ZH", primary))
 
 
 BERKELEY = ("BerkeleyMonoVF-Regular", "Berkeley Mono VF Regular")
 MATRIX = (
     MatrixAxis("zh", "中文衬线字体", (
-        FontProfile("sysong", "文鼎书苑宋", ChineseStack()),
-        FontProfile("fzzhuzi", "方正筑紫明朝", founder("ZhuZiMinchoS", "ZhuZi MinchoS", (
+        FontProfile("sysong", "sy", "文鼎书苑宋", ChineseStack()),
+        FontProfile("fzzhuzi", "fz", "方正筑紫明朝", founder("ZhuZiMinchoS", "ZhuZi MinchoS", (
             (300, "L"), (400, "R"), (500, "M"), (600, "D"), (700, "B"), (800, "E"), (900, "H"),
         ))),
-        FontProfile("fzzhuziold", "方正筑紫 A 老明朝", founder("ZhuZiAOldMin", "ZhuZi A Old Mincho", (
+        FontProfile("fzzhuziold", "fo", "方正筑紫 A 老明朝", founder("ZhuZiAOldMin", "ZhuZi A Old Mincho", (
             (300, "L"), (400, "R"), ((500, 600), "M"), (700, "D"), (800, "B"), (900, "E"),
         ))),
     )),
     MatrixAxis("ja", "日文衬线字体", (
-        mincho("tsukumin", "筑紫明朝", TSUKU, "FOT-TsukuMin Pr6N"),
-        mincho("honmincho", "本明朝", HON, "Ro Hon Mincho Pr5N"),
+        mincho("tsukumin", "tm", "筑紫明朝", TSUKU, "FOT-TsukuMin Pr6N"),
+        mincho("honmincho", "hm", "本明朝", HON, "Ro Hon Mincho Pr5N"),
     )),
     MatrixAxis("mono", "代码字体", (
-        static_mono("sourcecodepro", "Source Code Pro"),
-        static_mono("jbmono", "JetBrains Mono"),
-        mono("berkeleymonovf", "Berkeley Mono VF", (
+        static_mono("sourcecodepro", "scp", "Source Code Pro"),
+        static_mono("jbmono", "jb", "JetBrains Mono"),
+        mono("berkeleymonovf", "bm", "Berkeley Mono VF", (
             FontFace(BERKELEY, (100, 900)),
             FontFace(BERKELEY, (100, 900), italic=True, variations=(("slnt", -16),)),
         )),
     )),
     MatrixAxis("prose", "全局字体", (
-        FontProfile("sans", "按站点（sans）", ProseStack(
+        FontProfile("sans", "s", "按站点（sans）", ProseStack(
             "sans", "cjk", code_family("SC", SANS["SC"]), code_family("TC", SANS["TC"]),
             code_family("JA", SANS["JA"]),
         )),
-        FontProfile("serif", "全局衬线（serif）", ProseStack(
+        FontProfile("serif", "r", "全局衬线（serif）", ProseStack(
             "reading", "code-serif", code_family("SC", SONG_SC), code_family("TC", SONG_TC),
         )),
+    )),
+    MatrixAxis("italic", "中日文斜体", (
+        FontProfile("kai", "k", "楷体替代", ItalicMode(True)),
+        FontProfile("native", "n", "原字体斜体", ItalicMode(False)),
     )),
 )
 
