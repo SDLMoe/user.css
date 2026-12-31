@@ -15,6 +15,7 @@ class FontFace:
     italic: bool = False
     size_adjust: Optional[float] = None
     variations: tuple[tuple[str, float], ...] = ()
+    ranges: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -95,7 +96,7 @@ def render_family(family: FontFamily) -> str:
     name = quote(family.alias)
     if not family.faces:
         raise ValueError(f"{name} 没有字面")
-    for span in family.ranges:
+    for span in (*family.ranges, *(r for face in family.faces for r in face.ranges)):
         match = re.fullmatch(r"U\+([0-9A-F]{1,6})(?:-([0-9A-F]{1,6}))?", span)
         if not match or not int(match[1], 16) <= int(match[2] or match[1], 16) <= 0x10FFFF:
             raise ValueError(f"{name} 字符范围无效：{span}")
@@ -129,8 +130,9 @@ def render_family(family: FontFamily) -> str:
                 settings.append(f'{quote(tag)} {value}')
             fields.append("font-variation-settings: " + ", ".join(settings))
         fields.append("src: " + ", ".join(f"local({quote(x)})" for x in face.local))
-        if family.ranges:
-            fields.append("unicode-range: " + ", ".join(family.ranges))
+        ranges = face.ranges or family.ranges
+        if ranges:
+            fields.append("unicode-range: " + ", ".join(ranges))
         blocks.append("@font-face {\n    " + ";\n    ".join(fields) + ";\n}")
     return "\n".join(blocks)
 

@@ -47,6 +47,15 @@ WESTERN = (
 )
 
 
+# 将直立的教材字面映射为斜体，仅匹配中日文字符。
+KAI = (FontFace(("FZJCGFKTK--GBK1-0", "FZJiaoCai GuiFanKai"), italic=True, ranges=CJK),)
+KYOKASHO = tuple(
+    FontFace((f"KyokaICAPro-{name}", f"A-OTF Kyoukasho ICA Pro {name[0]}"),
+             weight, italic=True, ranges=CJK)
+    for name, weight in (("Light", (1, 300)), ("Regular", (301, 599)), ("Medium", (600, 1000)))
+)
+
+
 def hiragino(region: str, weights: tuple[int, ...]) -> FontFamily:
     faces = []
     for index in weights:
@@ -58,7 +67,7 @@ def hiragino(region: str, weights: tuple[int, ...]) -> FontFamily:
             suffix = {"SC": "GB Std", "TC": "TC"}[region]
             names = (f"HiraginoSans{suffix.replace(' ', '')}-W{index}", f"Hiragino Sans {suffix} W{index}")
         faces.append(FontFace(names, (index + 1) * 100))
-    return FontFamily(f"HG Sans {region}", tuple(faces))
+    return FontFamily(f"HG Sans {region}", tuple(faces) + (KYOKASHO if region == "JA" else KAI))
 
 
 SANS = {
@@ -77,7 +86,7 @@ def song(region: str, role: str, family: str) -> FontFamily:
     return FontFamily(f"HG Serif {region} {role}", tuple(
         FontFace((f"{ps}-{suffix}", f"{family} {suffix}"), weight)
         for weight, suffix in weights
-    ))
+    ) + KAI)
 
 
 TSUKU = tuple(
@@ -93,7 +102,7 @@ HON = tuple(
 )
 
 def code_family(region: str, family: FontFamily) -> FontFamily:
-    faces = tuple(replace(face, size_adjust=110) for face in family.faces)
+    faces = tuple(replace(face, size_adjust=110) for face in family.faces if not face.italic)
     return FontFamily(f"HG Code {region}", faces, CJK)
 
 
@@ -165,7 +174,7 @@ def static_mono(key: str, family: str) -> FontProfile:
 
 
 def mincho(key: str, label: str, faces: tuple[FontFace, ...], fallback: str) -> FontProfile:
-    family = FontFamily("HG Serif JA", faces)
+    family = FontFamily("HG Serif JA", faces + KYOKASHO)
     return FontProfile(key, label, FontStack(family, (fallback,), code_family("Mincho", family)))
 
 
@@ -174,7 +183,7 @@ def founder(ps: str, family: str, weights: tuple[tuple[Weight, str], ...]) -> Ch
         FontFace((f"FZFW-{ps}-{suffix}--GB1-0", f"FZFW {family} {suffix}"), weight)
         for weight, suffix in weights
     )
-    primary = FontFamily("HG Serif ZH", faces)
+    primary = FontFamily("HG Serif ZH", faces + KAI)
     return ChineseStack(primary, code_family("ZH", primary))
 
 

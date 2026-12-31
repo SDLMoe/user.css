@@ -45,6 +45,8 @@ python3 generate.py
 | 繁体中文 | Hiragino Sans TC（W3、W6）、文鼎書苑宋 |
 | 方正筑紫明朝版 | 方正 FW 筑紫明朝 简（L、R、M、D、B、E、H） |
 | 方正筑紫 A 老明朝版 | 方正 FW 筑紫 A 老明朝 简（L、R、M、D、B、E） |
+| 简繁中文斜体 | 方正教材规范楷体 GBK（`FZJCGFKTK.ttf`），粗斜体由浏览器合成 |
+| 日文斜体 | A-OTF 教科書ICA Pro（Light、Regular、Medium） |
 | 日文无衬线 | Hiragino Kaku Gothic StdN（W0–W9）、Hiragino Sans Pr6N（W3、W6） |
 | 筑紫明朝版 | FOT-TsukuMin Pr6N（L、R、M、D） |
 | 本明朝版 | RoHMinchoPr5N Book、RoHMinchoPro（Lt、Md）、RoHMinchoStd（Bd、XB、UB） |
