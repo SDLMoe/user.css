@@ -190,18 +190,27 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
         }
     }
 
-    /* 全局规则排除了富文本编辑器，仅对三站的消息输入框恢复界面字体。 */
+    /* 全局规则跳过可编辑区域，在三站消息输入框内区分普通文字和代码。 */
     @scope (
         #prompt-textarea[contenteditable],
+        .thread-composer-column .ProseMirror,
         [data-testid="chat-input-container"] .ProseMirror[contenteditable],
         .ProseMirror[contenteditable][role="textbox"],
         [data-testid="chat-input"][contenteditable],
         [data-testid="chat-input"] .ProseMirror[contenteditable],
         rich-textarea .ql-editor[contenteditable]
-    ) to (pre, code, svg, math, .katex, .MathJax, mjx-container, [role="img"],
+    ) to (svg, math, [role="math"], .katex, .MathJax, mjx-container, [role="img"],
+          .monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
           [class*="icon" i], [class*="symbol" i], [contenteditable="false"]) {
         :scope, :scope :is(p, span, div) {
             font-family: var(--hg-font-prose) !important;
+        }
+
+        :scope :is(pre, code), :scope :is(pre, code) * {
+            font-family: var(--hg-mono) !important;
+            text-autospace: no-autospace;
+            text-spacing-trim: space-all;
+            letter-spacing: normal;
         }
     }
 }
