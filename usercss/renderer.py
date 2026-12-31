@@ -33,10 +33,16 @@ class FontStack:
 
 
 @dataclass(frozen=True)
+class MinchoPair:
+    for_zh: FontFamily
+    for_ja: FontFamily
+
+
+@dataclass(frozen=True)
 class MinchoStack(FontStack):
     code: FontFamily
-    paired: Optional[FontFamily] = None
-    paired_code: Optional[FontFamily] = None
+    paired: Optional[MinchoPair] = None
+    paired_code: Optional[MinchoPair] = None
 
 
 @dataclass(frozen=True)
@@ -172,11 +178,12 @@ def profile_css(axis: str, profile: FontProfile, *, preview: bool = False,
         declarations = []
         if isinstance(stack, MinchoStack):
             # Keep the two directions independent: Chinese must not loop back to Founder.
-            def mincho_chain(base: str, paired: Optional[FontFamily], prefix: str) -> str:
-                fallback = base + "," if paired else ""
-                declarations.append(f"--hg-{prefix}ja-base: {base};")
+            def mincho_chain(base: str, paired: Optional[MinchoPair], prefix: str) -> str:
+                japanese = register(paired.for_zh) + ", " + base if paired else base
+                fallback = japanese + "," if paired else ""
+                declarations.append(f"--hg-{prefix}ja-base: {japanese};")
                 declarations.append(f"--hg-{prefix}zh-fallback: {fallback};")
-                return base + ", " + register(paired) if paired else base
+                return base + ", " + register(paired.for_ja) if paired else base
 
             names = mincho_chain(names, stack.paired, "")
             if serif_code:
