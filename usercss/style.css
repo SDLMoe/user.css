@@ -163,6 +163,16 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
     }
 }
 
+@-moz-document domain("youtube.com"), domain("youtube-nocookie.com") {
+    /* CC 字幕由播放器逐段设置字体，独立于正文的 @scope 排除规则。 */
+    .ytp-caption-window-container .captions-text,
+    .caption-window .caption-visual-line,
+    .ytp-caption-segment,
+    .ytp-caption-segment * {
+        font-family: var(--hg-font-prose) !important;
+    }
+}
+
 @-moz-document domain("claude.ai"), domain("chatgpt.com"), domain("gemini.google.com") {
     /* 只切换回答内容。工具栏、引用按钮和提问保留界面字体。 */
     @scope (
