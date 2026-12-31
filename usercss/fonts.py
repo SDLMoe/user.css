@@ -1,9 +1,10 @@
 """Local fonts and the ordered build matrix."""
 
 from dataclasses import replace
+from typing import Optional
 
 from .renderer import (
-    BuildConfig, ChineseStack, FontFace, FontFamily, FontProfile, FontStack, ItalicMode, MatrixAxis, ProseStack, Weight,
+    BuildConfig, ChineseStack, FontFace, FontFamily, FontProfile, FontStack, ItalicMode, MatrixAxis, MinchoStack, ProseStack, Weight,
 )
 
 # Exclude ASCII digits, spaces and punctuation from all three emoji faces.
@@ -175,9 +176,13 @@ def static_mono(key: str, short: str, family: str) -> FontProfile:
     return mono(key, short, family, tuple(faces))
 
 
-def mincho(key: str, short: str, label: str, faces: tuple[FontFace, ...], fallback: str) -> FontProfile:
+def mincho(key: str, short: str, label: str, faces: tuple[FontFace, ...], fallback: str,
+           *, paired: Optional[FontFamily] = None) -> FontProfile:
     family = FontFamily("HG Serif JA", faces, kai_faces=KYOKASHO)
-    return FontProfile(key, short, label, FontStack(family, (fallback,), code_family("Mincho", family)))
+    supplement = replace(paired, alias="HG Serif JA Founder", kai_faces=()) if paired else None
+    stack = MinchoStack(family, (fallback,), code_family("Mincho", family), supplement,
+                        code_family("JA Founder", supplement) if supplement else None)
+    return FontProfile(key, short, label, stack)
 
 
 def founder(ps: str, family: str, weights: tuple[tuple[Weight, str], ...]) -> ChineseStack:
@@ -189,19 +194,20 @@ def founder(ps: str, family: str, weights: tuple[tuple[Weight, str], ...]) -> Ch
     return ChineseStack(primary, code_family("ZH", primary))
 
 
+FZ_TSUKU = founder("ZhuZiMinchoS", "ZhuZi MinchoS", (
+    (300, "L"), (400, "R"), (500, "M"), (600, "D"), (700, "B"), (800, "E"), (900, "H"),
+))
 BERKELEY = ("BerkeleyMonoVF-Regular", "Berkeley Mono VF Regular")
 MATRIX = (
     MatrixAxis("zh", "中文衬线字体", (
         FontProfile("sysong", "sy", "文鼎书苑宋", ChineseStack()),
-        FontProfile("fzzhuzi", "fz", "方正筑紫明朝", founder("ZhuZiMinchoS", "ZhuZi MinchoS", (
-            (300, "L"), (400, "R"), (500, "M"), (600, "D"), (700, "B"), (800, "E"), (900, "H"),
-        ))),
+        FontProfile("fzzhuzi", "fz", "方正筑紫明朝", FZ_TSUKU),
         FontProfile("fzzhuziold", "fo", "方正筑紫 A 老明朝", founder("ZhuZiAOldMin", "ZhuZi A Old Mincho", (
             (300, "L"), (400, "R"), ((500, 600), "M"), (700, "D"), (800, "B"), (900, "E"),
         ))),
     )),
     MatrixAxis("ja", "日文衬线字体", (
-        mincho("tsukumin", "tm", "筑紫明朝", TSUKU, "FOT-TsukuMin Pr6N"),
+        mincho("tsukumin", "tm", "筑紫明朝", TSUKU, "FOT-TsukuMin Pr6N", paired=FZ_TSUKU.primary),
         mincho("honmincho", "hm", "本明朝", HON, "Ro Hon Mincho Pr5N"),
     )),
     MatrixAxis("mono", "代码字体", (

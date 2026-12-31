@@ -30,7 +30,13 @@ class FontFamily:
 class FontStack:
     family: FontFamily
     fallbacks: tuple[str, ...]
-    code: Optional[FontFamily] = None
+
+
+@dataclass(frozen=True)
+class MinchoStack(FontStack):
+    code: FontFamily
+    paired: Optional[FontFamily] = None
+    paired_code: Optional[FontFamily] = None
 
 
 @dataclass(frozen=True)
@@ -163,27 +169,49 @@ def profile_css(axis: str, profile: FontProfile, *, preview: bool = False,
         return [], ""
     if isinstance(stack, FontStack):
         names = ", ".join([register(stack.family), *map(quote, stack.fallbacks)])
-        declarations = [f"--hg-font-{axis}: {names};"]
-        if serif_code and stack.code is not None:
-            declarations.append(f"--hg-code-mincho: {register(stack.code)};")
+        declarations = []
+        if isinstance(stack, MinchoStack):
+            # Keep the two directions independent: Chinese must not loop back to Founder.
+            def mincho_chain(base: str, paired: Optional[FontFamily], prefix: str) -> str:
+                fallback = base + "," if paired else ""
+                declarations.append(f"--hg-{prefix}ja-base: {base};")
+                declarations.append(f"--hg-{prefix}zh-fallback: {fallback};")
+                return base + ", " + register(paired) if paired else base
+
+            names = mincho_chain(names, stack.paired, "")
+            if serif_code:
+                code = mincho_chain(register(stack.code), stack.paired_code, "code-")
+                declarations.append(f"--hg-code-mincho: {code};")
+        declarations.append(f"--hg-font-{axis}: {names};")
         return families, root + " { " + " ".join(declarations) + " }"
 
     if isinstance(stack, ChineseStack):
-        # Each optional prefix includes its separator before the regional fallback.
-        primary = register(stack.primary) + "," if stack.primary else ""
-        declarations = [f"--hg-font-{axis}: {primary};"]
+        # With no language, insert Japanese after the first Chinese family.
+        # SYSong itself is first when no Founder family is selected.
+        def chinese_chain(family: Optional[FontFamily], prefix: str, name: str) -> list[str]:
+            primary = register(family) if family else ""
+            japanese = f"var(--hg-{prefix}ja-base)"
+            normal = f"{primary}, var(--hg-{prefix}zh-fallback)" if family else ""
+            before = f"{primary}, {japanese}," if family else ""
+            after = "" if family else f", {japanese}"
+            return [f"--hg-{name}: {normal};", f"--hg-{prefix}auto-before: {before};",
+                    f"--hg-{prefix}auto-after: {after};"]
+
+        declarations = chinese_chain(stack.primary, "", f"font-{axis}")
         if serif_code:
-            code = register(stack.code) + "," if stack.code else ""
-            declarations.append(f"--hg-code-{axis}: {code};")
+            declarations.extend(chinese_chain(stack.code, "code-", f"code-{axis}"))
         return families, root + " { " + " ".join(declarations) + " }"
 
     # Re-evaluate inherited font variables at each language and heading boundary.
     sc, tc = register(stack.sc), register(stack.tc)
+    auto = sc
     if stack.ja is None:
+        auto = f"var(--hg-code-auto-before) {sc} var(--hg-code-auto-after)"
         sc, tc = "var(--hg-code-zh) " + sc, "var(--hg-code-zh) " + tc
     ja = register(stack.ja) if stack.ja else "var(--hg-code-mincho)"
     return families, f"""{root} {{
     --hg-code-sc: {sc};
+    --hg-code-auto: {auto};
     --hg-code-tc: {tc};
     --hg-code-ja: {ja};
 }}

@@ -11,6 +11,8 @@
 /* CSS 变量在声明处求值。每个语言边界都重新组合字体，允许嵌套切换。 */
 :root, [lang] {
     --hg-code-cjk: var(--hg-code-sc);
+    --hg-before-song: var(--hg-font-zh);
+    --hg-after-song: ;
     --hg-cjk: var(--hg-sc), var(--hg-ja), var(--hg-tc);
     --hg-code-fallback: "Source Han Mono";
     /* 每个语言边界重新选择书苑宋字面，清除上层的日文或西文覆盖。 */
@@ -27,6 +29,13 @@
     --hg-mono: var(--hg-emoji), var(--hg-font-mono),
         var(--hg-code-cjk), var(--hg-code-tail),
         var(--hg-code-fallback), var(--hg-symbols), monospace;
+}
+
+/* 英文界面和未标明语言的内容都可能混排中日文。保留西文标点。 */
+:root:not([lang]), [lang=""], [lang]:is(:lang(und), :lang(en)) {
+    --hg-before-song: var(--hg-auto-before);
+    --hg-after-song: var(--hg-auto-after);
+    --hg-code-cjk: var(--hg-code-auto);
 }
 
 /* 保留中日文标点，嵌套的西文段落重新启用扩展字符范围。 */
@@ -119,7 +128,7 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
     --hg-prose: var(--hg-font-prose);
     --hg-italic-spacing: var(--hg-font-italic-spacing);
     --hg-reading: var(--hg-serif, var(--hg-emoji), var(--hg-latin), "HG Serif Wide",
-        var(--hg-font-zh) var(--hg-song-face),
+        var(--hg-before-song) var(--hg-song-face) var(--hg-after-song),
         var(--hg-song-fallback), var(--hg-symbols), serif);
 }
 
@@ -139,7 +148,7 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
 @-moz-document domain("wikipedia.org"), domain("wiktionary.org"), domain("wikisource.org"),
     domain("zh.moegirl.org.cn") {
     /* 以内容语言为准，允许同一篇词条在中日文和西文之间切换。 */
-    :is(:root, [lang]):not(:lang(zh), :lang(cmn), :lang(yue), :lang(ja)) {
+    [lang]:not([lang=""], :lang(und), :lang(en), :lang(zh), :lang(cmn), :lang(yue), :lang(ja)) {
         --hg-serif: var(--hg-emoji), var(--hg-latin), "HG Serif Wide", "Times New Roman", serif;
     }
 }
