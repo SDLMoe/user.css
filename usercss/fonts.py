@@ -116,7 +116,9 @@ CYRILLIC = ("U+0400-04FF",)
 # Ŋ ŋ、IPA 扩展区、主次重音和长短音标记。
 IPA = ("U+014A-014B", "U+0250-02AF", "U+02C8", "U+02CC", "U+02D0-02D1")
 
-GARAMOND_LOWER_SCALE = 108
+# RoGaramond 小写字大小缩放
+GARAMOND_LOWER_SCALE = 107
+
 BOOK = ("RoGaramond-Book", "RoGaramond Book")
 BOOK_ITALIC = ("RoGaramond-BookItalic", "RoGaramond Book Italic")
 GARAMOND = (
