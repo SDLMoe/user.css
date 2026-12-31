@@ -116,6 +116,7 @@ CYRILLIC = ("U+0400-04FF",)
 # Ŋ ŋ、IPA 扩展区、主次重音和长短音标记。
 IPA = ("U+014A-014B", "U+0250-02AF", "U+02C8", "U+02CC", "U+02D0-02D1")
 
+GARAMOND_LOWER_SCALE = 110
 BOOK = ("RoGaramond-Book", "RoGaramond Book")
 BOOK_ITALIC = ("RoGaramond-BookItalic", "RoGaramond Book Italic")
 GARAMOND = (
@@ -132,8 +133,8 @@ COMMON = (
     FontFamily("HG Serif Wide", TSUKU, WIDE),
     # 缩放只作用于 RoGaramond，缺字或未安装时沿用下一级的原尺寸。
     FontFamily("HG Serif Lower", (
-        FontFace(BOOK, size_adjust=106),
-        FontFace(BOOK_ITALIC, italic=True, size_adjust=106),
+        FontFace(BOOK, size_adjust=GARAMOND_LOWER_SCALE),
+        FontFace(BOOK_ITALIC, italic=True, size_adjust=GARAMOND_LOWER_SCALE),
     ), LATIN_LOWER),
     FontFamily("HG Serif Latin", GARAMOND, LATIN),
     FontFamily("HG Serif Western", GARAMOND, WESTERN),
