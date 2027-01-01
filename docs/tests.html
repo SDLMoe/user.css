@@ -5,8 +5,8 @@
 <h1>user.css 生成器测试</h1>
 <pre role="status">正在加载。请通过静态服务器打开本页。</pre>
 <script type="module">
-import {matrix} from "./docs/fonts.js";
-import {render} from "./docs/render.js";
+import {matrix} from "./fonts.js";
+import {render} from "./render.js";
 
 const output = document.querySelector("pre");
 const timestamp = 1700000000;
@@ -80,7 +80,7 @@ function test(style) {
 }
 
 try {
-    const response = await fetch("./docs/style.css");
+    const response = await fetch("./style.css");
     if (!response.ok) throw new Error("公共样式加载失败 " + response.status);
     test(await response.text());
     output.textContent = "通过全部 72 种组合、元数据、字体回退、变量与非法输入检查。";
