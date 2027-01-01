@@ -132,6 +132,45 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
         var(--hg-song-fallback), var(--hg-symbols), serif);
 }
 
+/* 仅在根元素未声明语言时按域名兜底。:lang("*") 也能识别 HTTP 声明。
+   在根元素上设置变量，子树的 [lang] 仍由上面的语言规则重新选择字体。 */
+@-moz-document domain("jp") {
+    :root:not([lang], :lang("*")), :root[lang=""] {
+        --hg-latin: "HG Serif Lower", "HG Serif Latin", var(--hg-ipa-cyrillic);
+        --hg-code-cjk: var(--hg-code-ja);
+        --hg-cjk: var(--hg-ja), var(--hg-tc), var(--hg-sc);
+        --hg-code-fallback: "Source Han Code JP";
+        --hg-serif: var(--hg-emoji), var(--hg-latin), var(--hg-code-serif), var(--hg-symbols), serif;
+        --hg-code-serif: var(--hg-font-ja), "FOT-UDMincho Pr6N", "A-OTF UD Reimin Pr6N", "Source Han Serif VF", "Yu Mincho", "MS Mincho";
+    }
+}
+
+/* .cn、.中国、.中國 */
+@-moz-document domain("cn"), domain("xn--fiqs8s"), domain("xn--fiqz9s") {
+    :root:not([lang], :lang("*")), :root[lang=""] {
+        --hg-latin: "HG Serif Lower", "HG Serif Latin", var(--hg-ipa-cyrillic);
+        --hg-before-song: var(--hg-font-zh);
+        --hg-after-song: ;
+        --hg-code-cjk: var(--hg-code-sc);
+    }
+}
+
+/* .tw、.hk、.mo、.台湾、.台灣、.香港、.澳門 */
+@-moz-document domain("tw"), domain("hk"), domain("mo"),
+    domain("xn--kprw13d"), domain("xn--kpry57d"), domain("xn--j6w193g"), domain("xn--mix891f") {
+    :root:not([lang], :lang("*")), :root[lang=""] {
+        --hg-latin: "HG Serif Lower", "HG Serif Latin", var(--hg-ipa-cyrillic);
+        --hg-before-song: var(--hg-font-zh);
+        --hg-after-song: ;
+        --hg-code-cjk: var(--hg-code-tc);
+        --hg-cjk: var(--hg-tc), var(--hg-ja), var(--hg-sc);
+        --hg-text: "HG Serif TC Text", "AR SYSongU30 Text H32";
+        --hg-h16: "HG Serif TC H16", "AR SYSongB5HK Display H16";
+        --hg-h32: "HG Serif TC H32", "AR SYSongB5HK Display H32";
+        --hg-song-fallback: "Source Han Serif TC VF", "Songti TC", "PMingLiU", "MingLiU";
+    }
+}
+
 /* Stylus 按 URL 注入。只切换正文，保留代码优先级和上面的排除范围。 */
 @-moz-document url-prefix("https://datatracker.ietf.org/doc/"),
                url-prefix("http://datatracker.ietf.org/doc/") {
