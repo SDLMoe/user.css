@@ -122,8 +122,11 @@ def tsuku_faces(medium_end: int, demi: int) -> tuple[FontFace, ...]:
 
 
 TSUKU = tsuku_faces(600, 700)
-# 中文缺字用 D 作为最后一个非粗体字面，允许浏览器从 600 起合成粗体。
-TSUKU_FOR_ZH = FontFamily("HG Serif ZH Tsuku", tsuku_faces(598, 599), kai_faces=KYOKASHO)
+# 中文缺字时 600 用原生 D。重字面未安装时也用 D，避免浏览器合成过粗。
+TSUKU_FOR_ZH = FontFamily("HG Serif ZH Tsuku", tsuku_faces(599, 600) + tuple(
+    FontFace((f"TsukuMinZH-{suffix}", f"TsukuMin ZH {suffix}", "TsukuMinPr6N-D"), weight)
+    for weight, suffix in ((700, "B"), (800, "E"), (900, "H"))
+), kai_faces=KYOKASHO)
 HON = tuple(
     FontFace((f"RoHMincho{suffix}",), weight)
     for weight, suffix in (
