@@ -48,7 +48,7 @@ python3 generate.py
 | 中文衬线 | 文鼎书苑宋 | 按常用的简体或繁体安装，详见下表 |
 | | 方正筑紫明朝 | 方正 FW 筑紫明朝 简（L、R、M、D、B、E、H） |
 | | 方正筑紫 A 老明朝 | 方正 FW 筑紫 A 老明朝 简（L、R、M、D、B、E） |
-| 日文衬线 | 筑紫明朝 | FOT-TsukuMin Pr6N（L、R、M、D） |
+| 日文衬线 | 筑紫明朝 | FOT-TsukuMin Pr6N 九字面合并版（含自制 B、E、H） |
 | | 本明朝 | RoHMinchoPr5N Book、RoHMinchoPro（Lt、Md）、RoHMinchoStd（Bd、XB、UB） |
 | 代码 | 三选一 | [Source Code Pro](https://github.com/adobe-fonts/source-code-pro)、[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) 或 Berkeley Mono VF |
 | 全局字体 | 按站点 | 普通网页使用下方的无衬线字体 |
@@ -80,7 +80,7 @@ python3 generate.py
 
 ### 各组合共用，按需安装
 
-- **拉丁字母**使用 RoGaramond Book 和 Book Italic，粗体由浏览器合成。没有安装时使用 Times New Roman。
+- **拉丁字母**使用 RoGaramond 四字面合并版（Book、Book Italic、Medium、Medium Italic）。默认正文用 Medium，粗体由浏览器从 Book 合成。缺少 RoGaramond 时回退到 Times New Roman。
 - **国际音标和西里尔字母**优先使用 Times New Roman。西里尔字母还可回退到 Georgia。
 - **表情**优先使用 [Twemoji Mozilla](https://github.com/mozilla/twemoji-colr)，也可直接使用系统的 Apple Color Emoji 或 Segoe UI Emoji。
 

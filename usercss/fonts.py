@@ -4,7 +4,7 @@ from dataclasses import replace
 from typing import Optional
 
 from .renderer import (
-    BuildConfig, ChineseStack, FontFace, FontFamily, FontProfile, FontStack, ItalicMode, MatrixAxis, MinchoPair, MinchoStack, ProseStack, Weight,
+    BuildConfig, ChineseStack, FontFace, FontFamily, FontProfile, FontStack, ItalicMode, MatrixAxis, MinchoStack, ProseStack, Weight,
 )
 
 # Exclude ASCII digits, spaces and punctuation from all three emoji faces.
@@ -80,17 +80,16 @@ SANS = {
 # Western monospace width: 0.6em × 91.667% ≈ 0.55em. CJK width: 1.1em.
 CODE_SCALE = 91.667
 
-# 衬线正文的 CSS 400 使用哪一档字面。500 同时启用 RoGaramond Book Medium。
+# 衬线正文的 CSS 400 使用哪一档字面。500 同时启用 RoGaramond Medium。
 BODY_WEIGHT = 500
 
 
 def body_family(family: FontFamily) -> FontFamily:
-    """仅替换正文常规字面，代码始终从原始字体构建。"""
+    """调整正文的字重映射，代码始终从原始字体构建。"""
     if BODY_WEIGHT not in range(300, 901, 100):
         raise ValueError("BODY_WEIGHT 应为 300 到 900 之间的整百字重")
     if BODY_WEIGHT == 400:
         return family
-
     # 字面按字重递增排列。缺档时沿用上一档，两端取最近的可用字面。
     target = family.faces[0]
     for face in family.faces:
@@ -114,19 +113,13 @@ def song(region: str, role: str, family: str) -> FontFamily:
     ), kai_faces=KAI)
 
 
-def tsuku_faces(medium_end: int, demi: int) -> tuple[FontFace, ...]:
-    return tuple(
-        FontFace((f"TsukuMinPr6N-{suffix}",), weight)
-        for weight, suffix in ((300, "L"), (400, "R"), ((500, medium_end), "M"), (demi, "D"))
-    )
-
-
-TSUKU = tsuku_faces(600, 700)
-# 中文缺字时 600 用原生 D。重字面未安装时也用 D，避免浏览器合成过粗。
-TSUKU_FOR_ZH = FontFamily("HG Serif ZH Tsuku", tsuku_faces(599, 600) + tuple(
-    FontFace((f"TsukuMinZH-{suffix}", f"TsukuMin ZH {suffix}", "TsukuMinPr6N-D"), weight)
-    for weight, suffix in ((700, "B"), (800, "E"), (900, "H"))
-), kai_faces=KYOKASHO)
+TSUKU_WEIGHTS = (
+    (300, "L"), (400, "R"), (500, "M"), (600, "D"), (700, "B"), (800, "E"), (900, "H"),
+)
+TSUKU = tuple(
+    FontFace((f"TsukuMinPr6N-{suffix}",), (500, 599) if weight == 500 else weight)
+    for weight, suffix in TSUKU_WEIGHTS
+)
 HON = tuple(
     FontFace((f"RoHMincho{suffix}",), weight)
     for weight, suffix in (
@@ -154,15 +147,15 @@ GARAMOND_LOWER_SCALE = 107
 
 BOOK = ("RoGaramond-Book", "RoGaramond Book")
 BOOK_ITALIC = ("RoGaramond-BookItalic", "RoGaramond Book Italic")
-BOOK_MEDIUM = ("RoGaramond-BookMedium", "RoGaramond Book Medium")
-BOOK_MEDIUM_ITALIC = ("RoGaramond-BookMediumItalic", "RoGaramond Book Medium Italic")
+MEDIUM = ("RoGaramond-Medium", "RoGaramond Medium")
+MEDIUM_ITALIC = ("RoGaramond-MediumItalic", "RoGaramond Medium Italic")
 
 
 def garamond_faces(*, lower: bool = False) -> tuple[FontFace, ...]:
     faces = []
     for italic, book, medium, fallback in (
-        (False, BOOK, BOOK_MEDIUM, TIMES),
-        (True, BOOK_ITALIC, BOOK_MEDIUM_ITALIC, TIMES_ITALIC),
+        (False, BOOK, MEDIUM, TIMES),
+        (True, BOOK_ITALIC, MEDIUM_ITALIC, TIMES_ITALIC),
     ):
         # 小写缩放仅用于 RoGaramond。缺字时由后续未缩放的字面接管。
         regular = FontFace(book if lower else book + fallback, italic=italic,
@@ -229,14 +222,24 @@ def static_mono(key: str, short: str, family: str) -> FontProfile:
     return mono(key, short, family, tuple(faces))
 
 
+def mincho_body(family: FontFamily) -> FontFamily:
+    if BODY_WEIGHT != 500 or family.faces not in (TSUKU, FZ_TSUKU.faces):
+        return body_family(family)
+
+    # 两套筑紫都从 M 起排正文，强调字重顺延，800–900 共用 H。
+    weights = {"L": 300, "M": 400, "D": 500, "B": 600, "E": 700, "H": (800, 900)}
+    return replace(family, faces=tuple(
+        replace(face, weight=weights[suffix])
+        for face, (_, suffix) in zip(family.faces, TSUKU_WEIGHTS) if suffix != "R"
+    ))
+
+
 def mincho(key: str, short: str, label: str, faces: tuple[FontFace, ...], fallback: str,
-           *, paired: Optional[MinchoPair] = None) -> FontProfile:
+           *, paired: Optional[FontFamily] = None) -> FontProfile:
     family = FontFamily("HG Serif JA", faces, kai_faces=KYOKASHO)
-    paired_code = MinchoPair(
-        code_family("ZH Tsuku", paired.for_zh), code_family("JA Founder", paired.for_ja)
-    ) if paired else None
-    paired_body = MinchoPair(body_family(paired.for_zh), body_family(paired.for_ja)) if paired else None
-    stack = MinchoStack(body_family(family), (fallback,), code_family("Mincho", family),
+    paired_code = code_family("JA Founder", paired) if paired else None
+    paired_body = mincho_body(paired) if paired else None
+    stack = MinchoStack(mincho_body(family), (fallback,), code_family("Mincho", family),
                         paired_body, paired_code)
     return FontProfile(key, short, label, stack)
 
@@ -250,12 +253,10 @@ def founder(ps: str, family: str, weights: tuple[tuple[Weight, str], ...]) -> Fo
 
 
 def chinese(primary: FontFamily) -> ChineseStack:
-    return ChineseStack(body_family(primary), code_family("ZH", primary))
+    return ChineseStack(mincho_body(primary), code_family("ZH", primary))
 
 
-FZ_TSUKU = founder("ZhuZiMinchoS", "ZhuZi MinchoS", (
-    (300, "L"), (400, "R"), (500, "M"), (600, "D"), (700, "B"), (800, "E"), (900, "H"),
-))
+FZ_TSUKU = founder("ZhuZiMinchoS", "ZhuZi MinchoS", TSUKU_WEIGHTS)
 FZ_OLD = founder("ZhuZiAOldMin", "ZhuZi A Old Mincho", (
     (300, "L"), (400, "R"), ((500, 600), "M"), (700, "D"), (800, "B"), (900, "E"),
 ))
@@ -267,9 +268,8 @@ MATRIX = (
         FontProfile("fzzhuziold", "fo", "方正筑紫 A 老明朝", chinese(FZ_OLD)),
     )),
     MatrixAxis("ja", "日文衬线字体", (
-        mincho("tsukumin", "tm", "筑紫明朝", TSUKU, "FOT-TsukuMin Pr6N", paired=MinchoPair(
-            TSUKU_FOR_ZH, replace(FZ_TSUKU, alias="HG Serif JA Founder", kai_faces=()),
-        )),
+        mincho("tsukumin", "tm", "筑紫明朝", TSUKU, "FOT-TsukuMin Pr6N",
+               paired=replace(FZ_TSUKU, alias="HG Serif JA Founder", kai_faces=())),
         mincho("honmincho", "hm", "本明朝", HON, "Ro Hon Mincho Pr5N"),
     )),
     MatrixAxis("mono", "代码字体", (
