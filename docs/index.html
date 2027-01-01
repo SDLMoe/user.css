@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>字体配置与预览 · user.css</title>
+    <link rel="stylesheet" href="./app.css">
+    <script type="module" src="./app.js"></script>
+</head>
+<body>
+    <header>
+        <h1>user.css</h1>
+        <span>字体配置与预览</span>
+    </header>
+    <main>
+        <aside aria-label="字体配置">
+            <form></form>
+            <div class="actions">
+                <button id="copy" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
+                    复制源码
+                </button>
+                <button id="download" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+                    下载样式
+                </button>
+            </div>
+            <p role="status">正在加载… 若长时间无响应，请检查站点文件并刷新页面。</p>
+            <textarea hidden readonly aria-label="完整 UserCSS 源码" rows="7" spellcheck="false"></textarea>
+            <noscript>请启用 JavaScript 后重新加载。</noscript>
+            <section>
+                <h2>安装到 Stylus</h2>
+                <p>复制源码后，在 Stylus 管理器勾选「作为 UserCSS」，新建样式，替换全部内容并保存。</p>
+                <p>也可以将下载的文件拖到浏览器标签栏，在 Stylus 中确认安装。</p>
+            </section>
+        </aside>
+        <iframe title="多语言字体预览" hidden></iframe>
+    </main>
+</body>
+</html>

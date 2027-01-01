@@ -1,0 +1,117 @@
+import {matrix} from "./fonts.js";
+import {render} from "./render.js";
+
+const form = document.querySelector("form");
+const frame = document.querySelector("iframe");
+const status = document.querySelector('[role="status"]');
+const copy = /** @type {HTMLButtonElement} */ (document.getElementById("copy"));
+const download = /** @type {HTMLButtonElement} */ (document.getElementById("download"));
+const source = document.querySelector("textarea");
+
+for (const [key, axis] of Object.entries(matrix)) {
+    const label = document.createElement("label");
+    label.textContent = axis.label;
+    const select = document.createElement("select");
+    select.name = key;
+    for (const option of axis.options) select.add(new Option(option.label, option.key));
+    label.append(select);
+    form.append(label);
+}
+
+let style;
+let preview;
+/** @type {ReturnType<typeof render> | null} */
+let current = null;
+
+function feedback(message, error = false) {
+    status.classList.toggle("error", error);
+    status.textContent = message;
+    source.hidden = true;
+    source.value = "";
+}
+
+function fail(message) {
+    current = null;
+    copy.disabled = download.disabled = true;
+    frame.hidden = true;
+    if (preview) preview.textContent = "";
+    feedback(message, true);
+}
+
+function update() {
+    if (!style || !preview) return;
+    try {
+        const selection = /** @type {import("./render.js").Selection} */ (Object.fromEntries(new FormData(form)));
+        current = render(selection, style, Math.floor(Date.now() / 1000));
+        preview.textContent = current.css;
+        frame.hidden = false;
+        feedback("");
+        copy.disabled = download.disabled = false;
+    } catch (error) {
+        fail(error.message + "。请重新选择或刷新页面。");
+    }
+}
+
+copy.addEventListener("click", async () => {
+    const result = current;
+    if (!result) return;
+    try {
+        await navigator.clipboard.writeText(result.css);
+        if (current === result) feedback("已复制完整的 UserCSS 源码。");
+    } catch {
+        // 等待剪贴板授权期间，用户可能已经切换了组合。
+        if (current !== result) return;
+        feedback("无法写入剪贴板，请手动复制下方源码，或下载样式。", true);
+        source.value = result.css;
+        source.hidden = false;
+        source.focus();
+        source.select();
+    }
+});
+
+download.addEventListener("click", () => {
+    if (!current) return;
+    try {
+        const link = document.createElement("a");
+        const blob = new Blob([current.css], {type: "text/css;charset=utf-8"});
+        link.download = current.filename;
+        link.href = URL.createObjectURL(blob);
+        // 给浏览器留出接手下载的时间。
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        link.click();
+        feedback("已请求下载 " + current.filename);
+    } catch {
+        feedback("无法生成下载文件，请复制源码。", true);
+    }
+});
+
+// 让样文参与整页滚动。切换组合只改样式，保留 iframe 文档和阅读位置。
+const resize = new ResizeObserver(([entry]) => {
+    frame.style.height = Math.ceil(entry.borderBoxSize[0].blockSize) + 2 + "px";
+});
+
+frame.addEventListener("load", () => {
+    resize.disconnect();
+    preview = frame.contentDocument?.getElementById("usercss");
+    const samples = frame.contentDocument?.querySelector("main");
+    if (!preview || !samples) {
+        preview = null;
+        fail("无法载入预览样文，请刷新页面。");
+        return;
+    }
+    resize.observe(samples);
+    update();
+});
+frame.src = "./preview.html";
+form.addEventListener("change", update);
+window.addEventListener("pageshow", update);
+
+try {
+    const response = await fetch("./style.css");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    style = await response.text();
+    if (!style.trim()) throw new Error("文件为空");
+    update();
+} catch (error) {
+    fail(`无法载入公共样式（${error.message}），请刷新页面。`);
+}

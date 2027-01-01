@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<title>user.css 生成器测试</title>
+<h1>user.css 生成器测试</h1>
+<pre role="status">正在加载。请通过静态服务器打开本页。</pre>
+<script type="module">
+import {matrix} from "./docs/fonts.js";
+import {render} from "./docs/render.js";
+
+const output = document.querySelector("pre");
+const timestamp = 1700000000;
+
+function assert(condition, message) {
+    if (!condition) throw new Error(message);
+}
+
+function rejects(action, message) {
+    try {
+        action();
+    } catch (error) {
+        assert(error.message.includes(message), error.message);
+        return;
+    }
+    throw new Error("应拒绝输入：" + message);
+}
+
+function test(style) {
+    const axes = Object.entries(matrix);
+    const combinations = axes.reduce((rows, [, axis]) =>
+        rows.flatMap(row => axis.options.map(option => [...row, option])), [[]]);
+    const filenames = new Set();
+    const namespaces = new Set();
+
+    for (const row of combinations) {
+        const selection = Object.fromEntries(axes.map(([key], i) => [key, row[i].key]));
+        const {filename, css} = render(selection, style, timestamp);
+        const namespace = row.map(o => o.key).join(".");
+        filenames.add(filename);
+        namespaces.add(namespace);
+        assert(filename === row.map(o => o.short).join(".") + ".gen.user.css", filename);
+        assert(css.startsWith(`/* ==UserStyle==
+@name         ${row.map(o => o.label).join(" · ")}
+@namespace    ${namespace}
+@version      1700000000
+@preprocessor default
+==/UserStyle== */
+
+@font-face {`), "元数据 " + filename);
+        assert(css.endsWith("\n\n" + style), "公共样式 " + filename);
+        const serif = selection.prose === "serif";
+        const kai = selection.italic === "kai";
+        assert(css.includes('"HG Code Mincho"') === serif, "代码回退 " + filename);
+        assert(css.includes('"HG Serif ZH"') === (selection.zh !== "sysong"), "中文 " + filename);
+        assert(css.includes('"HG Serif JA Founder"') === (selection.ja === "tsukumin"), "日文 " + filename);
+        assert(css.includes('"slnt" -16') === (selection.mono === "berkeleymonovf"), "可变轴 " + filename);
+        assert(css.includes("FZJCGFKTK") === kai && css.includes("KyokaICAPro") === kai, "斜体 " + filename);
+        const definitions = new Set(Array.from(css.matchAll(/(--hg-[\w-]+)\s*:/g), m => m[1]));
+        for (const [, name] of css.matchAll(/var\(\s*(--hg-[\w-]+)/g)) {
+            assert(definitions.has(name), filename + " " + name);
+        }
+    }
+    assert(combinations.length === 72 && filenames.size === 72 && namespaces.size === 72, "组合重复或缺失");
+    const defaults = Object.fromEntries(axes.map(([key, axis]) => [key, axis.options[0].key]));
+    const generate = (selection = defaults, text = style, time = timestamp) => render(selection, text, time);
+    assert(generate().filename === "sy.tm.scp.s.k.gen.user.css", "默认顺序");
+    assert(generate().css.includes("@namespace    sysong.tsukumin.sourcecodepro.sans.kai\n"), "默认命名空间");
+    assert(generate(defaults, style, 0).css.includes("@version      0\n"), "零时间戳");
+    for (const value of [-1, 0.5, NaN, Infinity, "1", true]) {
+        rejects(() => generate(defaults, style, value), "整数秒");
+    }
+    for (const [key] of axes) rejects(() => generate({...defaults, [key]: "unknown"}), "选项无效");
+    rejects(() => generate({}), "选择不完整");
+    rejects(() => generate({...defaults, extra: "a"}), "选择不完整");
+    rejects(() => generate(defaults, " \n"), "公共样式为空");
+    rejects(() => generate(defaults, style + "a {color: var(--hg-font-new)}"), "矩阵维度");
+    rejects(() => generate(defaults, style + 'a {font-family: "HG Unknown"}'), "声明与引用");
+    rejects(() => generate(defaults, style.replaceAll("HG Serif Wide", "Wide")), "声明与引用");
+    rejects(() => generate(defaults, style + "a {color: var(--hg-missing)}"), "缺少 CSS 变量");
+}
+
+try {
+    const response = await fetch("./docs/style.css");
+    if (!response.ok) throw new Error("公共样式加载失败 " + response.status);
+    test(await response.text());
+    output.textContent = "通过全部 72 种组合、元数据、字体回退、变量与非法输入检查。";
+} catch (error) {
+    output.textContent = "失败\n" + error.stack;
+    throw error;
+}
+</script>
+</html>

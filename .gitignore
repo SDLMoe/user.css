@@ -53,9 +53,7 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
-# Local UserCSS builds
+# Downloaded styles and artifacts from the old generator
 /*.gen.user.css
 /preview.html
-
-# Python
 __pycache__/

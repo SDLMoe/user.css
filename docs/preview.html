@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字体预览 · user.css</title>
+<style id="usercss"></style>
+<style>
+body { margin: 0; color: #192c26; background: white }
+main { padding: 3px clamp(18px, 5vw, 54px) }
+section { padding: clamp(20px, 3vw, 30px) 0; font-size: clamp(16px, 2.4vw, 18px); line-height: 1.8; overflow-wrap: anywhere }
+section + section { border-top: 1px solid #e1e8e3 }
+small { display: block; font-size: 13px; font-weight: 550; color: #126052; letter-spacing: .06em; margin-bottom: 8px }
+h2, h3 { margin: 0; line-height: 1.5; font-size: clamp(22px, 3.6vw, 30px) }
+h3 { font-size: clamp(20px, 3vw, 24px) }
+p { margin: 5px 0 0; text-wrap: pretty }
+pre { margin: 0; white-space: pre-wrap; font-size: clamp(14px, 2.2vw, 17px); line-height: 1.7 }
+code em { color: #596f68 }
+code b { color: #98452e }
+code span { color: #116559 }
+
+/* 在样文中模拟阅读站点，界面和代码继续使用当前组合的规则。 */
+.reading:lang(en) { font-size: clamp(19px, 3vw, 22px); line-height: 1.55 }
+.reading, .reading :is(h2,h3) {
+    --hg-prose: var(--hg-reading);
+    --hg-italic-spacing: var(--hg-reading-italic-spacing);
+}
+.reading small { --hg-prose: var(--hg-font-prose) }
+</style>
+</head>
+<body>
+<main aria-label="字体预览">
+  <section class="reading" lang="zh-Hans">
+    <small>SC　/　简体中文</small>
+    <h2>沿着海岸线，坐一趟慢车</h2>
+    <p><em>开往东京的JR列车</em>在06:45准时出发。穿过隧道，<strong><em>整片海湾</em></strong>忽然亮了起来，远处的白帆像几枚逗号。</p>
+  </section>
+  <section class="reading" lang="ja">
+    <small>JA　/　日本語</small>
+    <h2>海辺の小さな駅</h2>
+    <p>午前六時、<em>始発列車</em>がホームに入ってきた。窓の向こうに、<strong><em>朝の光</em></strong>を浴びた海が見える。</p>
+    <p>「次はどこで降りようか。」切符には、Ａ列車の１２番と書いてある。</p>
+  </section>
+  <section class="reading" lang="zh-Hant">
+    <small>TC　/　繁體中文</small>
+    <h3>窗邊的風景與手寫明信片</h3>
+    <p>「下一站，江之島。」我在明信片背面寫下日期，把車票夾進<em>《海邊散步》</em>的第 32 頁。</p>
+  </section>
+  <section class="reading" lang="en">
+    <small>EN　/　English</small>
+    <p>The <em>Coastal Express</em> leaves at <strong>6:45 am</strong>. “Don’t miss the bay,” she said. “Sit on the <strong><em>right-hand side</em></strong>.”</p>
+    <p>At the café, a <em>crème brûlée</em> costs €6 — a little luxury…</p>
+  </section>
+  <section>
+    <small>CODE　/　代码</small>
+    <pre><code><em>// 站台编号 · 0O 1Il != =&gt; &lt;=</em>
+<b>const</b> stops = [<span>"镰仓"</span>, <span lang="zh-Hant">"江之島"</span>, <span lang="ja">"藤沢"</span>];
+stops.forEach((name, i) =&gt; console.log(i + 1, name));</code></pre>
+  </section>
+  <section>
+    <small>UI　/　界面与表情</small>
+    <p><em>下一站</em>　<span lang="zh-Hant">轉乘資訊</span>　<span lang="ja"><em>各駅停車</em></span>　Platform 03　🚃 🌊 ☀️</p>
+  </section>
+</main>
+</body>
+</html>
