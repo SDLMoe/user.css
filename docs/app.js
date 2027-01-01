@@ -43,7 +43,7 @@ function update() {
     try {
         const selection = /** @type {import("./render.js").Selection} */ (Object.fromEntries(new FormData(form)));
         current = render(selection, style, Math.floor(Date.now() / 1000));
-        preview.textContent = current.css;
+        preview.textContent = current.previewCss;
         frame.hidden = false;
         feedback("");
         copy.disabled = download.disabled = false;

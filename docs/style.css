@@ -132,9 +132,9 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
         var(--hg-song-fallback), var(--hg-symbols), serif);
 }
 
-/* 仅在根元素未声明语言时按域名兜底。:lang("*") 也能识别 HTTP 声明。
-   在根元素上设置变量，子树的 [lang] 仍由上面的语言规则重新选择字体。 */
 @-moz-document domain("jp") {
+    /* 仅在根元素未声明语言时按域名兜底。:lang("*") 也能识别 HTTP 声明。
+       在根元素上设置变量，子树的 [lang] 仍由上面的语言规则重新选择字体。 */
     :root:not([lang], :lang("*")), :root[lang=""] {
         --hg-latin: "HG Serif Lower", "HG Serif Latin", var(--hg-ipa-cyrillic);
         --hg-code-cjk: var(--hg-code-ja);

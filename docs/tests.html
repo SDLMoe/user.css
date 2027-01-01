@@ -34,7 +34,7 @@ function test(style) {
 
     for (const row of combinations) {
         const selection = Object.fromEntries(axes.map(([key], i) => [key, row[i].key]));
-        const {filename, css} = render(selection, style, timestamp);
+        const {filename, css, previewCss} = render(selection, style, timestamp);
         const namespace = row.map(o => o.key).join(".");
         filenames.add(filename);
         namespaces.add(namespace);
@@ -46,8 +46,11 @@ function test(style) {
 @preprocessor default
 ==/UserStyle== */
 
-@font-face {`), "元数据 " + filename);
-        assert(css.endsWith("\n\n" + style), "公共样式 " + filename);
+@-moz-document regexp("`), "元数据 " + filename);
+        const siteStart = style.indexOf("@-moz-document");
+        assert(previewCss.startsWith("@font-face {") && !previewCss.includes("@-moz-document"), "预览样式 " + filename);
+        assert(previewCss.endsWith(style.slice(0, siteStart).trimEnd()), "公共样式 " + filename);
+        assert(css.endsWith(`{\n${previewCss}\n}\n\n${style.slice(siteStart)}`), "站点规则 " + filename);
         const serif = selection.prose === "serif";
         const kai = selection.italic === "kai";
         assert(css.includes('"HG Code Mincho"') === serif, "代码回退 " + filename);
@@ -63,6 +66,16 @@ function test(style) {
     assert(combinations.length === 72 && filenames.size === 72 && namespaces.size === 72, "组合重复或缺失");
     const defaults = Object.fromEntries(axes.map(([key, axis]) => [key, axis.options[0].key]));
     const generate = (selection = defaults, text = style, time = timestamp) => render(selection, text, time);
+    const pattern = generate().css.match(/@-moz-document regexp\("([^"]+)"\)/);
+    assert(pattern, "缺少配置页排除规则");
+    const appliesTo = new RegExp(pattern[1]);
+    const host = "https://sdlmoe.github.io";
+    for (const path of ["/user.css", "/user.css/", "/user.css/?a=1#b", "/user.css/preview.html"]) {
+        assert(!appliesTo.test(host + path), "应跳过 " + path);
+    }
+    for (const url of [host + "/", host + "/user.css-old/", "https://example.github.io/user.css/", "https://example.co.jp/"]) {
+        assert(appliesTo.test(url), "应保留 " + url);
+    }
     assert(generate().filename === "sy.tm.scp.s.k.gen.user.css", "默认顺序");
     assert(generate().css.includes("@namespace    sysong.tsukumin.sourcecodepro.sans.kai\n"), "默认命名空间");
     assert(generate(defaults, style, 0).css.includes("@version      0\n"), "零时间戳");

@@ -173,7 +173,7 @@ function checkReferences(families, css) {
  * @param {Selection} selection 五组选择的完整键值
  * @param {string} style 公共样式原文
  * @param {number} timestamp Unix 整数秒
- * @returns {{filename: string, css: string}}
+ * @returns {{filename: string, css: string, previewCss: string}}
  */
 export function render(selection, style, timestamp) {
     if (!Number.isSafeInteger(timestamp) || timestamp < 0) throw new Error("生成时间必须是非负整数秒");
@@ -205,5 +205,12 @@ export function render(selection, style, timestamp) {
     const rules = variables + "\n\n" + style;
     checkReferences(families, rules);
     const blocks = families.map(f => renderFamily(f, selected.italic.useKai));
-    return {filename, css: [header, ...blocks, rules].join("\n\n")};
+    // 配置页和预览框只使用当前选择。导出时仅包裹公共规则，站点规则保持顶层。
+    const firstSite = rules.search(/^@-moz-document\b/m);
+    const split = firstSite < 0 ? rules.length : firstSite;
+    const previewCss = [...blocks, rules.slice(0, split).trimEnd()].join("\n\n");
+    const appliesTo = "^(?!https?://sdlmoe[.]github[.]io/user[.]css(?:/|[?#]|$)).*$";
+    const globalCss = `@-moz-document regexp("${appliesTo}") {\n${previewCss}\n}`;
+    const css = [header, globalCss, rules.slice(split)].join("\n\n");
+    return {filename, css, previewCss};
 }
