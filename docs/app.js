@@ -13,6 +13,11 @@ scale.defaultValue = String(lowercaseScale.default);
 const frame = document.querySelector("iframe");
 const status = document.querySelector('[role="status"]');
 const save = /** @type {HTMLButtonElement} */ (document.getElementById("save"));
+const saveLabel = save.querySelector("span");
+const savePrompt = saveLabel.textContent;
+const reset = /** @type {HTMLButtonElement} */ (document.getElementById("reset"));
+const resetLabel = reset.querySelector("span");
+const resetPrompt = resetLabel.textContent;
 const copy = /** @type {HTMLButtonElement} */ (document.getElementById("copy"));
 const download = /** @type {HTMLButtonElement} */ (document.getElementById("download"));
 const source = document.querySelector("textarea");
@@ -112,6 +117,8 @@ function fail(message) {
 }
 
 function update() {
+    if (saveLabel.textContent !== savePrompt) saveLabel.textContent = savePrompt;
+    if (resetLabel.textContent !== resetPrompt) resetLabel.textContent = resetPrompt;
     scaleValue.value = scale.value + "%";
     scale.setAttribute("aria-valuetext", scaleValue.value);
     if (!style || !preview) return;
@@ -134,11 +141,26 @@ function update() {
 }
 
 save.addEventListener("click", () => {
+    resetLabel.textContent = resetPrompt;
     try {
         localStorage.setItem(storageKey, JSON.stringify(readConfig()));
-        feedback("已保存到此浏览器，下次打开时自动恢复。");
+        feedback("");
+        saveLabel.textContent = "已保存";
     } catch {
+        saveLabel.textContent = savePrompt;
         feedback("保存失败，请检查浏览器的站点存储权限或可用空间。", true);
+    }
+});
+
+reset.addEventListener("click", () => {
+    form.reset();
+    Object.assign(scales, defaultScales);
+    update();
+    try {
+        localStorage.removeItem(storageKey);
+        resetLabel.textContent = "已恢复默认";
+    } catch {
+        feedback("已恢复默认配置，但无法清除浏览器中保存的配置。", true);
     }
 });
 
