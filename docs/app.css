@@ -249,9 +249,10 @@ textarea {
     position: sticky;
     top: 0;
     z-index: 1;
-    display: flex;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
     align-items: center;
-    gap: 24px;
+    gap: clamp(12px, 2cqi, 22px);
     padding: 14px clamp(14px, 3cqi, 26px);
     background: white;
     border-bottom: 1px solid var(--line);
@@ -259,39 +260,50 @@ textarea {
 }
 .sample-switch {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    margin: 0;
+    border: 0;
     padding: 4px;
     border-radius: 10px;
     background: #eff4f1;
 }
-.sample-switch button {
+.sample-switch :is(button, label) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-height: 34px;
-    padding: 0 clamp(8px, 1.45cqi, 14px);
+    padding: 0 clamp(7px, 1.15cqi, 14px);
     border: 0;
     border-radius: 7px;
     background: transparent;
     font-size: 14px;
     color: #425b52;
     white-space: nowrap;
+    cursor: pointer;
 }
-.sample-switch button:hover { background: #dfece5 }
-.sample-switch button[aria-pressed="true"] { background: var(--accent); color: white; font-weight: 650 }
-.sample-weight { flex: 1; display: flex; align-items: center; gap: 12px }
+.sample-switch :is(button, label):hover { background: #dfece5 }
+.sample-switch :is([aria-pressed="true"], label:has(:checked)) { background: var(--accent); color: white; font-weight: 650 }
+.sample-type label:has(:focus-visible) { outline: 3px solid #b3641b; outline-offset: 2px }
+.sample-type:disabled { opacity: .5; pointer-events: none }
+.sample-weight { display: flex; align-items: center; gap: 12px }
 .sample-weight label { white-space: nowrap; font-size: 14px }
 .sample-weight input { flex: 1; min-width: 0; margin: 0; accent-color: var(--accent); cursor: pointer }
 .sample-weight output { min-width: 3ch; text-align: right; font-size: 14px; color: var(--accent); font-variant-numeric: tabular-nums }
 iframe { display: block; width: 100%; border: 0; border-radius: 0 0 14px 14px; background: white }
 @container (max-width: 640px) {
-    .sample-tools { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px }
+    .sample-tools { grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; padding: 12px }
+    .sample-switch:first-child { grid-column: 1 / -1 }
     .sample-switch button { padding: 0; min-height: 38px }
-    .sample-weight { padding-inline: 5px; min-height: 28px }
+    .sample-weight { padding-right: 5px }
 }
 @container (max-width: 360px) {
-    .sample-tools { padding-inline: 8px }
-    .sample-switch button { font-size: 13px }
+    .sample-tools { padding-inline: 8px; gap: 8px }
+    .sample-switch :is(button, label) { font-size: 13px }
+    .sample-weight { gap: 6px }
 }
 @media (forced-colors: active) {
-    .sample-switch button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px }
+    .sample-switch :is([aria-pressed="true"], label:has(:checked)) { outline: 2px solid Highlight; outline-offset: -2px }
 }
 
 @container (max-width: 615px) {

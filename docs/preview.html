@@ -31,11 +31,15 @@ pre { margin: 0; white-space: pre-wrap; font-size: clamp(14px, 2.2vw, 17px); lin
 #code .local { color: #2a8c7c }
 #code .parameter { text-decoration: underline; text-underline-offset: .14em }
 
-/* 在样文中模拟阅读站点，界面和代码继续使用当前组合的规则。 */
+/* 预览只覆盖阅读区域，在标题和语言边界重新取当前字体栈。 */
 .reading { line-height: 1.55 }
 .reading, .reading :is(h1, h2, h3, h4, h5, h6, [lang]) {
     --hg-prose: var(--hg-reading);
     --hg-italic-spacing: var(--hg-reading-italic-spacing);
+    [data-typeface="sans"] & {
+        --hg-prose: var(--hg-sans);
+        --hg-italic-spacing: var(--hg-sans-italic-spacing);
+    }
 }
 .reading h2 { margin: 0 0 8px; font-size: clamp(26px, 3vw, 36px); line-height: 1.3 }
 .reading h3 { margin: 18px 0 6px; font-size: clamp(20px, 2.5vw, 24px); line-height: 1.4 }

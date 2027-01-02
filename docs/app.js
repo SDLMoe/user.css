@@ -219,9 +219,16 @@ frame.addEventListener("load", () => {
     controls.remove();
     const panel = document.querySelector(".samples");
     const buttons = panel.querySelectorAll("[data-sample]");
+    const typeface = panel.querySelector(".sample-type");
+    function updateTypeface() {
+        samples.dataset.typeface = typeface.querySelector(":checked").value;
+    }
+    typeface.onchange = updateTypeface;
+    updateTypeface();
     const sections = samples.querySelectorAll("section");
     function selectSample(button) {
         const id = button.dataset.sample;
+        typeface.disabled = id === "code";
         for (const section of sections) section.hidden = id !== "all" && section.id !== id;
         for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
         if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({block: "start"});
