@@ -106,8 +106,8 @@ function mincho(base, paired, prefix) {
 }
 
 /** @param {Profiles} profiles @param {number} scale @param {boolean} medium */
-function compose({zh, ja, mono, prose}, scale, medium) {
-    const families = commonFamilies(scale, medium);
+function compose({zh, ja, en, mono, prose}, scale, medium) {
+    const families = commonFamilies(scale, medium, en);
     function register(family) {
         if (!family) return "";
         families.push(family);
@@ -174,27 +174,24 @@ function checkReferences(families, css) {
 }
 
 /**
- * @param {Selection} selection 五组选择的完整键值
+ * @param {Selection} selection 各组选择的完整键值
  * @param {string} style 公共样式原文
  * @param {number} timestamp Unix 整数秒
- * @param {number} [scale] RoGaramond 小写缩放百分比
+ * @param {number} [scale] 英文小写缩放百分比
  * @param {string} [bodyWeight] 正文 400 对应的字面 R 或 M
  * @param {boolean} [codeLigatures] 代码连字与上下文替换
- * @returns {{filename: string, css: string, previewCss: string}}
+ * @returns {{filename: string, css: string, previewCss: string, families: Family[], selected: Profiles}}
  */
-export function render(selection, style, timestamp, scale = lowercaseScale.default, bodyWeight = "M", codeLigatures = true) {
+export function render(selection, style, timestamp, scale, bodyWeight = "M", codeLigatures = true) {
     if (typeof codeLigatures !== "boolean") throw new Error("代码字体连写选项无效");
     if (bodyWeight !== "R" && bodyWeight !== "M") throw new Error("正文 400 字重无效");
-    if (!Number.isInteger(scale) || scale < lowercaseScale.min || scale > lowercaseScale.max) {
-        throw new Error("英文小写缩放比例无效");
-    }
     if (!Number.isSafeInteger(timestamp) || timestamp < 0) throw new Error("生成时间必须是非负整数秒");
     if (!style.trim()) throw new Error("公共样式为空");
     if (!selection || Object.keys(selection).length !== axes.length || !axes.every(key => Object.hasOwn(selection, key))) {
         throw new Error("矩阵选择不完整");
     }
     const used = matches(style, /var\(\s*--hg-font-([a-z0-9]+)\s*\)/g);
-    const fontAxes = axes.filter(key => key !== "italic");
+    const fontAxes = axes.filter(key => key !== "italic" && key !== "en");
     if (used.size !== fontAxes.length || fontAxes.some(key => !used.has(key))) {
         throw new Error("样式与矩阵维度不一致");
     }
@@ -205,7 +202,12 @@ export function render(selection, style, timestamp, scale = lowercaseScale.defau
         if (!option) throw new Error(`${axis.label} 选项无效`);
         return [key, option];
     })));
-    const options = Object.values(selected);
+    if (scale === undefined) scale = selected.en.scale;
+    if (!Number.isInteger(scale) || scale < lowercaseScale.min || scale > lowercaseScale.max) {
+        throw new Error("英文小写缩放比例无效");
+    }
+    // 使用原有字面时保留旧文件名与 Stylus 命名空间。
+    const options = Object.values(selected).filter(o => o.key !== "rogaramond");
     const filename = options.map(o => o.short).join(".") + ".gen.user.css";
     const header = `/* ==UserStyle==
 @name         ${options.map(o => o.label).join(" · ")}
@@ -225,5 +227,5 @@ export function render(selection, style, timestamp, scale = lowercaseScale.defau
     const appliesTo = "^(?!https?://sdlmoe[.]github[.]io/user[.]css(?:/|[?#]|$)).*$";
     const globalCss = `@-moz-document regexp("${appliesTo}") {\n${previewCss}\n}`;
     const css = [header, globalCss, rules.slice(split)].join("\n\n");
-    return {filename, css, previewCss};
+    return {filename, css, previewCss, families, selected};
 }

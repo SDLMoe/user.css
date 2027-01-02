@@ -24,7 +24,7 @@
     --hg-latin: "HG Serif Lower", "HG Serif Western", var(--hg-ipa-cyrillic);
     --hg-serif: initial;
     --hg-code-serif: var(--hg-text), var(--hg-song-fallback);
-    --hg-sans: var(--hg-emoji), "SF Pro Text", "Segoe UI", var(--hg-cjk),
+    --hg-sans: var(--hg-emoji), "HG Sans SF Pro", "SF Pro Text", "Segoe UI", var(--hg-cjk),
         "Source Han Sans VF", var(--hg-symbols), sans-serif;
     --hg-mono: var(--hg-emoji), var(--hg-font-mono),
         var(--hg-code-cjk), var(--hg-code-tail),
@@ -91,6 +91,7 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
         yt-formatted-string, tp-yt-paper-button, tp-yt-paper-tab, .markdown-body
     ) {
         font-family: var(--hg-prose) !important;
+        font-optical-sizing: auto;
     }
 
     body :is(i, em, cite) {

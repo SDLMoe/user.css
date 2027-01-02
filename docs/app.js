@@ -27,30 +27,55 @@ for (const [key, axis] of Object.entries(matrix)) {
     form.insertBefore(label, bodyWeight.parentElement);
 }
 
+const english = /** @type {HTMLSelectElement} */ (form.querySelector('select[name="en"]'));
+const defaultScales = Object.fromEntries(matrix.en.options.map(o => [o.key, o.scale]));
+const scales = {...defaultScales};
+english.addEventListener("change", () => { scale.valueAsNumber = scales[english.value]; });
+scale.addEventListener("input", () => { scales[english.value] = scale.valueAsNumber; });
+
 function readConfig() {
     const selection = /** @type {import("./render.js").Selection} */ (Object.fromEntries(new FormData(form)));
-    return {selection, bodyWeight: bodyWeight.value, codeLigatures: codeLigatures.checked, scale: scale.valueAsNumber};
+    return {selection, scales, bodyWeight: bodyWeight.value, codeLigatures: codeLigatures.checked};
+}
+
+function parseConfig(text) {
+    let saved;
+    try {
+        saved = JSON.parse(text);
+    } catch {
+        return;
+    }
+    if (!saved?.selection || !saved.scales || typeof saved.codeLigatures !== "boolean") return;
+    if (Object.keys(saved.selection).length !== Object.keys(matrix).length ||
+        Object.keys(saved.scales).length !== Object.keys(scales).length) return;
+    for (const select of form.querySelectorAll("select")) {
+        const value = select === bodyWeight ? saved.bodyWeight : saved.selection[select.name];
+        if (!Array.from(select.options).some(option => option.value === value)) return;
+    }
+    for (const key of Object.keys(scales)) {
+        const value = saved.scales[key];
+        if (!Number.isInteger(value) || value < lowercaseScale.min || value > lowercaseScale.max) return;
+    }
+    return saved;
 }
 
 function restoreConfig() {
     let saved;
     try {
         const text = localStorage.getItem(storageKey);
-        if (!text) return;
-        saved = JSON.parse(text);
+        if (text === null) return;
+        saved = parseConfig(text);
+        if (!saved) return localStorage.removeItem(storageKey);
     } catch {
-        // 本地存储不可用或内容损坏时，仍可使用默认配置。
+        // 浏览器禁用本地存储时使用默认配置。
         return;
     }
-    if (!saved || typeof saved !== "object") return;
     for (const select of form.querySelectorAll("select")) {
-        const value = select === bodyWeight ? saved.bodyWeight : saved.selection?.[select.name];
-        if (Array.from(select.options).some(option => option.value === value)) select.value = value;
+        select.value = select === bodyWeight ? saved.bodyWeight : saved.selection[select.name];
     }
-    if (typeof saved.codeLigatures === "boolean") codeLigatures.checked = saved.codeLigatures;
-    if (Number.isInteger(saved.scale) && saved.scale >= lowercaseScale.min && saved.scale <= lowercaseScale.max) {
-        scale.valueAsNumber = saved.scale;
-    }
+    codeLigatures.checked = saved.codeLigatures;
+    Object.assign(scales, saved.scales);
+    scale.valueAsNumber = scales[english.value];
 }
 
 restoreConfig();
@@ -82,7 +107,7 @@ function update() {
     try {
         const config = readConfig();
         current = render(config.selection, style, Math.floor(Date.now() / 1000),
-            config.scale, config.bodyWeight, config.codeLigatures);
+            config.scales[config.selection.en], config.bodyWeight, config.codeLigatures);
         preview.textContent = current.previewCss;
         frame.hidden = false;
         feedback("");
@@ -152,7 +177,7 @@ frame.addEventListener("load", () => {
     update();
 });
 frame.src = "./preview.html";
-form.addEventListener("change", update);
+form.addEventListener("change", event => { if (event.target !== scale) update(); });
 scale.addEventListener("input", update);
 window.addEventListener("pageshow", update);
 

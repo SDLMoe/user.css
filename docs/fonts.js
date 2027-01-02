@@ -141,6 +141,11 @@ const times = ["TimesNewRomanPSMT", "Times New Roman"];
 const timesItalic = ["TimesNewRomanPS-ItalicMT", "Times New Roman Italic"];
 const cyrillic = ["U+0400-04FF"];
 const ipa = ["U+014A-014B", "U+0250-02AF", "U+02C8", "U+02CC", "U+02D0-02D1"];
+const timesFaces = [
+    face(times), face(timesItalic, 400, {italic: true}),
+    face(["TimesNewRomanPS-BoldMT", "Times New Roman Bold"], 700),
+    face(["TimesNewRomanPS-BoldItalicMT", "Times New Roman Bold Italic"], 700, {italic: true}),
+];
 
 /** @param {Family} family @param {boolean} medium */
 export function bodyFamily(family, medium) {
@@ -149,45 +154,72 @@ export function bodyFamily(family, medium) {
 
 export const lowercaseScale = {min: 90, max: 120, default: 107};
 
+function garamondNames(name, italic) {
+    return [`RoGaramond-${name}${italic ? "Italic" : ""}`, `RoGaramond ${name}${italic ? " Italic" : ""}`];
+}
+
+// 单独检查原字面，避免 Book 或 Times 的回退掩盖缺失的 Medium。
+const garamondFaces = ["Book", "Medium"].flatMap(name =>
+    [false, true].map(italic => face(garamondNames(name, italic), name === "Book" ? 400 : 500, {italic})));
+
 /** @param {boolean} medium @param {number} [sizeAdjust] */
 function garamond(medium, sizeAdjust) {
     const mediumStart = medium ? 400 : 401;
     return [false, true].flatMap(italic => {
-        const names = name => [`RoGaramond-${name}${italic ? "Italic" : ""}`, `RoGaramond ${name}${italic ? " Italic" : ""}`];
-        const book = names("Book");
+        const book = garamondNames("Book", italic);
         // 小写缩放仅用于 RoGaramond。缺字时由后续未缩放的字面接管。
         if (sizeAdjust === undefined) book.push(...(italic ? timesItalic : times));
         const extras = {italic, sizeAdjust};
         // 600 起仍由 Book 合成粗体，避免在 Medium 上再次加粗。
         return [
             face(book, [1, mediumStart - 1], extras),
-            face([...names("Medium"), ...book], [mediumStart, 500], extras),
+            face([...garamondNames("Medium", italic), ...book], [mediumStart, 500], extras),
             face(book, [501, 599], extras),
         ];
     });
 }
 
-/** @param {number} scale @param {boolean} medium @returns {Family[]} */
-export const commonFamilies = (scale, medium) => [
+const newYork = [
+    face(["NewYork-Regular", "New York"], [400, 1000]),
+    face(["NewYork-RegularItalic", "New York Italic"], [400, 1000], {italic: true}),
+];
+
+// New York 的两个可变字面各自覆盖整个字重轴。Medium 为 496，opsz 由浏览器按实际字号选择。
+function newYorkFaces(medium, sizeAdjust) {
+    return newYork.flatMap(({local, italic}) => {
+        const extras = {italic, sizeAdjust};
+        if (!medium) return [face(local, [400, 1000], extras)];
+        return [
+            face(local, [1, 399], extras),
+            face(local, 400, {...extras, variations: {wght: 496}}),
+            face(local, [401, 1000], extras),
+        ];
+    });
+}
+
+/** @param {number} scale @param {boolean} medium @param {typeof matrix.en.options[number]} en @returns {Family[]} */
+export const commonFamilies = (scale, medium, en) => [
     {alias: "Hiragino User Twemoji", faces: [face(["Twemoji Mozilla", "TwemojiMozilla"])], ranges: EMOJI},
     {alias: "Hiragino User Apple Emoji", faces: [face(["Apple Color Emoji", "AppleColorEmoji"])], ranges: EMOJI},
     {alias: "Hiragino User Segoe Emoji", faces: [face(["Segoe UI Emoji", "SegoeUIEmoji"])], ranges: EMOJI},
+    // SF Pro 的正体和斜体各有独立的可变字面，光学字号由浏览器按字号选择。
+    {alias: "HG Sans SF Pro", faces: [
+        face(["SFPro-Regular", "SF Pro"], [1, 1000]),
+        face(["SFPro-RegularItalic", "SF Pro Italic"], [1, 1000], {italic: true}),
+    ]},
     sansSC, sansTC, sansJA,
     {alias: "HG Serif Wide", faces: tsuku, ranges: WIDE},
-    {alias: "HG Serif Lower", faces: garamond(medium, scale), ranges: LATIN_LOWER},
-    {alias: "HG Serif Latin", faces: garamond(medium), ranges: LATIN},
-    {alias: "HG Serif Western", faces: garamond(medium), ranges: WESTERN},
+    {alias: "HG Serif Lower", faces: en.render(medium, scale), ranges: LATIN_LOWER},
+    {alias: "HG Serif Latin", faces: en.render(medium, undefined), ranges: LATIN},
+    {alias: "HG Serif Western", faces: en.render(medium, undefined), ranges: WESTERN},
     {alias: "HG Cyrillic Georgia", ranges: cyrillic, faces: [
         face(["Georgia"]),
         face(["Georgia-Italic", "Georgia Italic"], 400, {italic: true}),
         face(["Georgia-Bold", "Georgia Bold"], 700),
         face(["Georgia-BoldItalic", "Georgia Bold Italic"], 700, {italic: true}),
     ]},
-    {alias: "HG Serif Times", ranges: [...ipa, ...cyrillic], faces: [
-        face(times), face(timesItalic, 400, {italic: true}),
-        face(["TimesNewRomanPS-BoldMT", "Times New Roman Bold"], 700),
-        face(["TimesNewRomanPS-BoldItalicMT", "Times New Roman Bold Italic"], 700, {italic: true}),
-    ]},
+    // 西文回退不能越过中日文段落的字符范围，避免 Times 抢走中文引号和省略号。
+    {alias: "HG Serif Times", ranges: [...ipa, ...cyrillic, ...(en.key === "newyork" ? LATIN : [])], faces: timesFaces},
     bodyFamily(songSC, medium),
     song("SC", "H16", "AR SYSongGB Display H16"),
     song("SC", "H32", "AR SYSongGB Display H32"),
@@ -240,6 +272,10 @@ export const matrix = {
     ja: {label: "日文衬线字体", options: [
         mincho("tsukumin", "tm", "筑紫明朝", tsuku, "FOT-TsukuMin Pr6N", fzTsuku),
         mincho("honmincho", "hm", "本明朝", hon, "Ro Hon Mincho Pr5N"),
+    ]},
+    en: {label: "英文衬线字体", options: [
+        {key: "rogaramond", short: "rg", label: "RoGaramond", faces: garamondFaces, render: garamond, scale: lowercaseScale.default},
+        {key: "newyork", short: "ny", label: "New York", faces: newYork, render: newYorkFaces, scale: 100},
     ]},
     mono: {label: "代码字体", options: [
         mono("sourcecodepro", "scp", "Source Code Pro"),

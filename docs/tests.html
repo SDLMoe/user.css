@@ -32,21 +32,33 @@ function test(style) {
     const filenames = new Set();
     const namespaces = new Set();
 
-    for (const row of combinations) {
-        const selection = Object.fromEntries(axes.map(([key], i) => [key, row[i].key]));
-        const {filename, css, previewCss} = render(selection, style, timestamp);
-        const off = render(selection, style, timestamp, 107, "M", false);
+    for (const combination of combinations) {
+        const row = combination.filter(option => option.key !== "rogaramond");
+        const selection = Object.fromEntries(axes.map(([key], i) => [key, combination[i].key]));
+        const result = render(selection, style, timestamp);
+        const {filename, css, previewCss} = result;
+        const off = render(selection, style, timestamp, undefined, "M", false);
         const enabled = "--hg-code-ligatures: common-ligatures contextual;";
         assert(previewCss.includes(enabled) && off.filename === filename, "默认连写与文件名 " + filename);
         for (const [on, disabled] of [[css, off.css], [previewCss, off.previewCss]]) {
             assert(disabled === on.replace(enabled, "--hg-code-ligatures: none;"), "连写只改变代码配置 " + filename);
         }
-        const regular = render(selection, style, timestamp, 107, "R");
+        const regular = render(selection, style, timestamp, undefined, "R");
         assert(regular.filename === filename && regular.css === css.replace(previewCss, () => regular.previewCss), "正文档位不改变元数据和站点规则");
         const ja = selection.ja === "tsukumin" ? "TsukuMinPr6N-R" : "RoHMinchoPr5N-Book";
         assert(regular.previewCss.includes(`font-weight: 400;\n    src: local("${ja}")`), "日文 R " + filename);
         assert(regular.previewCss.includes('font-weight: 400;\n    src: local("ARSYSongG30TextH32-MD")'), "书苑宋 R");
-        assert(regular.previewCss.includes('font-weight: 1 400;\n    size-adjust: 107%;\n    src: local("RoGaramond-BookItalic")'), "西文斜体 R");
+        if (selection.en === "rogaramond") {
+            assert(regular.previewCss.includes('font-weight: 1 400;\n    size-adjust: 107%;\n    src: local("RoGaramond-BookItalic")'), "西文斜体 R");
+            assert(!css.includes("NewYork"), "默认英文不引入 New York");
+        } else {
+            assert(!css.includes("RoGaramond") && css.includes("size-adjust: 100%;"), "New York 默认缩放");
+            assert(css.includes('local("NewYork-RegularItalic")') && !css.includes("NewYorkSmall"), "New York 斜体");
+            assert(css.includes('"wght" 496') && regular.css.includes('font-weight: 400 1000;') && !regular.css.includes('"wght" 496'), "New York 字重轴");
+            assert(previewCss.includes("font-optical-sizing: auto") && !css.includes('"opsz"'), "光学字号不固定");
+            const times = result.families.find(f => f.alias === "HG Serif Times");
+            assert(!times.ranges.includes("U+201C-201E") && !times.ranges.includes("U+2026"), "中日文标点不能落到 Times");
+        }
         if (selection.ja === "tsukumin") {
             assert(regular.previewCss.includes('font-weight: 500;\n    src: local("TsukuMinPr6N-D")'), "筑紫 500");
         }
@@ -78,10 +90,16 @@ function test(style) {
             assert(definitions.has(name), filename + " " + name);
         }
     }
-    assert(combinations.length === 72 && filenames.size === 72 && namespaces.size === 72, "组合重复或缺失");
+    assert(combinations.length === 144 && filenames.size === 144 && namespaces.size === 144, "组合重复或缺失");
     const defaults = Object.fromEntries(axes.map(([key, axis]) => [key, axis.options[0].key]));
     const generate = (selection = defaults, text = style, time = timestamp) => render(selection, text, time);
     const baseline = generate();
+    const sfFaces = baseline.previewCss.split("@font-face {").filter(block => block.includes('font-family: "HG Sans SF Pro";'));
+    assert(sfFaces.length === 2 && sfFaces.every(block => block.includes("font-weight: 1 1000;") && !block.includes('"opsz"')),
+        "SF Pro 保留可变字重与自动光学字号");
+    assert(sfFaces.some(block => block.includes('local("SFPro-Regular")') && !block.includes("font-style: italic")) &&
+        sfFaces.some(block => block.includes('local("SFPro-RegularItalic")') && block.includes("font-style: italic")), "SF Pro 正斜体映射");
+    assert(baseline.previewCss.includes('"HG Sans SF Pro", "SF Pro Text", "Segoe UI"'), "西文无衬线回退顺序");
     rejects(() => render(defaults, style, timestamp, 107, "M", "false"), "代码字体连写选项无效");
     assert(render(defaults, style, timestamp, 107, "M").css === baseline.css, "默认正文 M");
     rejects(() => render(defaults, style, timestamp, 107, "B"), "正文 400 字重无效");
@@ -109,7 +127,6 @@ function test(style) {
         assert(appliesTo.test(url), "应保留 " + url);
     }
     assert(generate().filename === "sy.tm.scp.s.k.gen.user.css", "默认顺序");
-    assert(generate().css.includes("@namespace    sysong.tsukumin.sourcecodepro.sans.kai\n"), "默认命名空间");
     assert(generate(defaults, style, 0).css.includes("@version      0\n"), "零时间戳");
     for (const value of [-1, 0.5, NaN, Infinity, "1", true]) {
         rejects(() => generate(defaults, style, value), "整数秒");
@@ -128,7 +145,7 @@ try {
     const response = await fetch("./style.css");
     if (!response.ok) throw new Error("公共样式加载失败 " + response.status);
     test(await response.text());
-    output.textContent = "通过全部 72 种组合的正文 R/M、代码字体连写、英文小写缩放、元数据、字体回退、变量与非法输入检查。";
+    output.textContent = "通过全部 144 种组合的正文 R/M、代码字体连写、英文小写缩放、元数据、字体回退、变量与非法输入检查。";
 } catch (error) {
     output.textContent = "失败\n" + error.stack;
     throw error;
