@@ -113,18 +113,18 @@ const fzOld = founder("ZhuZiAOldMin", "ZhuZi A Old Mincho", [
     [300, "L"], [400, "R"], [[500, 600], "M"], [700, "D"], [800, "B"], [900, "E"],
 ]);
 
-// 正文的 CSS 400 取原字重 500，代码和全宽字符仍用原始映射。
-/** @param {Face[]} faces */
-function bodyFaces(faces) {
+// 仅切换衬线正文的 400 字面，保留其余档位的映射。
+/** @param {Face[]} faces @param {boolean} medium */
+function bodyFaces(faces, medium) {
     if (faces === tsuku || faces === fzTsuku) {
-        // 两套筑紫跳过 R，从 M 起顺延，800–900 共用 H。
-        const [l, , m, d, b, e, h] = faces;
-        return [l, face(m.local), face(d.local, 500), face(b.local, 600),
+        // 两套筑紫的 500 仍用 D，800–900 共用 H。
+        const [l, r, m, d, b, e, h] = faces;
+        return [l, medium ? face(m.local) : r, face(d.local, 500), face(b.local, 600),
             face(e.local, 700), face(h.local, [800, 900])];
     }
-    const medium = faces.find(f => (Array.isArray(f.weight) ? f.weight[0] : f.weight) === 500);
-    if (!medium) throw new Error("衬线正文缺少字重 500");
-    const result = faces.map(f => f.weight === 400 ? face(medium.local) : f);
+    const heavier = faces.find(f => (Array.isArray(f.weight) ? f.weight[0] : f.weight) === 500);
+    if (!heavier) throw new Error("衬线正文缺少字重 500");
+    const result = faces.map(f => medium && f.weight === 400 ? face(heavier.local) : f);
     if (faces[0].weight === 400) result.unshift(face(faces[0].local, [100, 399]));
     return result;
 }
@@ -142,32 +142,41 @@ const timesItalic = ["TimesNewRomanPS-ItalicMT", "Times New Roman Italic"];
 const cyrillic = ["U+0400-04FF"];
 const ipa = ["U+014A-014B", "U+0250-02AF", "U+02C8", "U+02CC", "U+02D0-02D1"];
 
-function garamond(lower = false) {
+/** @param {Family} family @param {boolean} medium */
+export function bodyFamily(family, medium) {
+    return {...family, faces: bodyFaces(family.faces, medium)};
+}
+
+export const lowercaseScale = {min: 90, max: 120, default: 107};
+
+/** @param {boolean} medium @param {number} [sizeAdjust] */
+function garamond(medium, sizeAdjust) {
+    const mediumStart = medium ? 400 : 401;
     return [false, true].flatMap(italic => {
         const names = name => [`RoGaramond-${name}${italic ? "Italic" : ""}`, `RoGaramond ${name}${italic ? " Italic" : ""}`];
         const book = names("Book");
         // 小写缩放仅用于 RoGaramond。缺字时由后续未缩放的字面接管。
-        if (!lower) book.push(...(italic ? timesItalic : times));
-        const extras = lower ? {italic, sizeAdjust: 107} : {italic};
+        if (sizeAdjust === undefined) book.push(...(italic ? timesItalic : times));
+        const extras = {italic, sizeAdjust};
         // 600 起仍由 Book 合成粗体，避免在 Medium 上再次加粗。
         return [
-            face(book, [1, 399], extras),
-            face([...names("Medium"), ...book], [400, 500], extras),
+            face(book, [1, mediumStart - 1], extras),
+            face([...names("Medium"), ...book], [mediumStart, 500], extras),
             face(book, [501, 599], extras),
         ];
     });
 }
 
-/** @type {Family[]} */
-export const common = [
+/** @param {number} scale @param {boolean} medium @returns {Family[]} */
+export const commonFamilies = (scale, medium) => [
     {alias: "Hiragino User Twemoji", faces: [face(["Twemoji Mozilla", "TwemojiMozilla"])], ranges: EMOJI},
     {alias: "Hiragino User Apple Emoji", faces: [face(["Apple Color Emoji", "AppleColorEmoji"])], ranges: EMOJI},
     {alias: "Hiragino User Segoe Emoji", faces: [face(["Segoe UI Emoji", "SegoeUIEmoji"])], ranges: EMOJI},
     sansSC, sansTC, sansJA,
     {alias: "HG Serif Wide", faces: tsuku, ranges: WIDE},
-    {alias: "HG Serif Lower", faces: garamond(true), ranges: LATIN_LOWER},
-    {alias: "HG Serif Latin", faces: garamond(), ranges: LATIN},
-    {alias: "HG Serif Western", faces: garamond(), ranges: WESTERN},
+    {alias: "HG Serif Lower", faces: garamond(medium, scale), ranges: LATIN_LOWER},
+    {alias: "HG Serif Latin", faces: garamond(medium), ranges: LATIN},
+    {alias: "HG Serif Western", faces: garamond(medium), ranges: WESTERN},
     {alias: "HG Cyrillic Georgia", ranges: cyrillic, faces: [
         face(["Georgia"]),
         face(["Georgia-Italic", "Georgia Italic"], 400, {italic: true}),
@@ -179,10 +188,10 @@ export const common = [
         face(["TimesNewRomanPS-BoldMT", "Times New Roman Bold"], 700),
         face(["TimesNewRomanPS-BoldItalicMT", "Times New Roman Bold Italic"], 700, {italic: true}),
     ]},
-    {...songSC, faces: bodyFaces(songSC.faces)},
+    bodyFamily(songSC, medium),
     song("SC", "H16", "AR SYSongGB Display H16"),
     song("SC", "H32", "AR SYSongGB Display H32"),
-    {...songTC, faces: bodyFaces(songTC.faces)},
+    bodyFamily(songTC, medium),
     song("TC", "H16", "AR SYSongB5HK Display H16"),
     song("TC", "H32", "AR SYSongB5HK Display H32"),
 ];
@@ -190,7 +199,7 @@ export const common = [
 function chinese(key, short, label, faces) {
     return {
         key, short, label,
-        primary: faces && {alias: "HG Serif ZH", faces: bodyFaces(faces), kai},
+        primary: faces && {alias: "HG Serif ZH", faces, kai},
         code: faces && code("ZH", faces),
     };
 }
@@ -198,9 +207,9 @@ function chinese(key, short, label, faces) {
 function mincho(key, short, label, faces, fallback, paired) {
     return {
         key, short, label, fallback,
-        primary: {alias: "HG Serif JA", faces: bodyFaces(faces), kai: kyokasho},
+        primary: {alias: "HG Serif JA", faces, kai: kyokasho},
         code: code("Mincho", faces),
-        paired: paired && {alias: "HG Serif JA Founder", faces: bodyFaces(paired)},
+        paired: paired && {alias: "HG Serif JA Founder", faces: paired},
         pairedCode: paired && code("JA Founder", paired),
     };
 }

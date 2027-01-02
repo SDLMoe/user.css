@@ -1,7 +1,13 @@
-import {matrix} from "./fonts.js";
+import {lowercaseScale, matrix} from "./fonts.js";
 import {render} from "./render.js";
 
 const form = document.querySelector("form");
+const bodyWeight = /** @type {HTMLSelectElement} */ (document.getElementById("body-weight"));
+const scale = /** @type {HTMLInputElement} */ (document.getElementById("lowercase"));
+const scaleValue = document.querySelector("output");
+scale.min = String(lowercaseScale.min);
+scale.max = String(lowercaseScale.max);
+scale.defaultValue = String(lowercaseScale.default);
 const frame = document.querySelector("iframe");
 const status = document.querySelector('[role="status"]');
 const copy = /** @type {HTMLButtonElement} */ (document.getElementById("copy"));
@@ -15,7 +21,7 @@ for (const [key, axis] of Object.entries(matrix)) {
     select.name = key;
     for (const option of axis.options) select.add(new Option(option.label, option.key));
     label.append(select);
-    form.append(label);
+    form.insertBefore(label, bodyWeight.parentElement);
 }
 
 let style;
@@ -39,10 +45,12 @@ function fail(message) {
 }
 
 function update() {
+    scaleValue.value = scale.value + "%";
+    scale.setAttribute("aria-valuetext", scaleValue.value);
     if (!style || !preview) return;
     try {
         const selection = /** @type {import("./render.js").Selection} */ (Object.fromEntries(new FormData(form)));
-        current = render(selection, style, Math.floor(Date.now() / 1000));
+        current = render(selection, style, Math.floor(Date.now() / 1000), scale.valueAsNumber, bodyWeight.value);
         preview.textContent = current.previewCss;
         frame.hidden = false;
         feedback("");
@@ -104,6 +112,7 @@ frame.addEventListener("load", () => {
 });
 frame.src = "./preview.html";
 form.addEventListener("change", update);
+scale.addEventListener("input", update);
 window.addEventListener("pageshow", update);
 
 try {

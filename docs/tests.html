@@ -35,6 +35,15 @@ function test(style) {
     for (const row of combinations) {
         const selection = Object.fromEntries(axes.map(([key], i) => [key, row[i].key]));
         const {filename, css, previewCss} = render(selection, style, timestamp);
+        const regular = render(selection, style, timestamp, 107, "R");
+        assert(regular.filename === filename && regular.css === css.replace(previewCss, () => regular.previewCss), "正文档位不改变元数据和站点规则");
+        const ja = selection.ja === "tsukumin" ? "TsukuMinPr6N-R" : "RoHMinchoPr5N-Book";
+        assert(regular.previewCss.includes(`font-weight: 400;\n    src: local("${ja}")`), "日文 R " + filename);
+        assert(regular.previewCss.includes('font-weight: 400;\n    src: local("ARSYSongG30TextH32-MD")'), "书苑宋 R");
+        assert(regular.previewCss.includes('font-weight: 1 400;\n    size-adjust: 107%;\n    src: local("RoGaramond-BookItalic")'), "西文斜体 R");
+        if (selection.ja === "tsukumin") {
+            assert(regular.previewCss.includes('font-weight: 500;\n    src: local("TsukuMinPr6N-D")'), "筑紫 500");
+        }
         const namespace = row.map(o => o.key).join(".");
         filenames.add(filename);
         namespaces.add(namespace);
@@ -66,6 +75,22 @@ function test(style) {
     assert(combinations.length === 72 && filenames.size === 72 && namespaces.size === 72, "组合重复或缺失");
     const defaults = Object.fromEntries(axes.map(([key, axis]) => [key, axis.options[0].key]));
     const generate = (selection = defaults, text = style, time = timestamp) => render(selection, text, time);
+    const baseline = generate();
+    assert(render(defaults, style, timestamp, 107, "M").css === baseline.css, "默认正文 M");
+    rejects(() => render(defaults, style, timestamp, 107, "B"), "正文 400 字重无效");
+    const lowerFaces = baseline.previewCss.split("@font-face {").filter(block => block.includes('font-family: "HG Serif Lower";'));
+    assert(lowerFaces.length === 6 && lowerFaces.every(block => block.includes("size-adjust: 107%;")), "默认英文小写缩放");
+    for (const scale of [90, 100, 108, 120, 107]) {
+        const result = render(defaults, style, timestamp, scale);
+        assert(result.filename === baseline.filename, "缩放不改变文件名");
+        for (const key of ["css", "previewCss"]) {
+            const expected = baseline[key].replaceAll("size-adjust: 107%;", `size-adjust: ${scale}%;`);
+            assert(result[key] === expected, key + " 小写缩放 " + scale);
+        }
+    }
+    for (const scale of [89, 121, 107.5, NaN, Infinity, "107", null]) {
+        rejects(() => render(defaults, style, timestamp, scale), "小写缩放比例无效");
+    }
     const pattern = generate().css.match(/@-moz-document regexp\("([^"]+)"\)/);
     assert(pattern, "缺少配置页排除规则");
     const appliesTo = new RegExp(pattern[1]);
@@ -96,7 +121,7 @@ try {
     const response = await fetch("./style.css");
     if (!response.ok) throw new Error("公共样式加载失败 " + response.status);
     test(await response.text());
-    output.textContent = "通过全部 72 种组合、元数据、字体回退、变量与非法输入检查。";
+    output.textContent = "通过全部 72 种组合的正文 R/M、英文小写缩放、元数据、字体回退、变量与非法输入检查。";
 } catch (error) {
     output.textContent = "失败\n" + error.stack;
     throw error;

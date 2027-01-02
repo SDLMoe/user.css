@@ -1,4 +1,4 @@
-import {common, matrix} from "./fonts.js";
+import {bodyFamily, commonFamilies, lowercaseScale, matrix} from "./fonts.js";
 
 /** @typedef {import("./fonts.js").Family} Family
  *  @typedef {Record<keyof typeof matrix, string>} Selection
@@ -105,21 +105,25 @@ function mincho(base, paired, prefix) {
     ];
 }
 
-/** @param {Profiles} profiles */
-function compose({zh, ja, mono, prose}) {
-    const families = [...common];
+/** @param {Profiles} profiles @param {number} scale @param {boolean} medium */
+function compose({zh, ja, mono, prose}, scale, medium) {
+    const families = commonFamilies(scale, medium);
     function register(family) {
         if (!family) return "";
         families.push(family);
         return quote(family.alias);
     }
 
+    function registerBody(family) {
+        return family ? register(bodyFamily(family, medium)) : "";
+    }
+
     const serifCode = !prose.ja;
-    const zhVars = chinese(register(zh.primary), "", "font-zh");
+    const zhVars = chinese(registerBody(zh.primary), "", "font-zh");
     if (serifCode) zhVars.push(...chinese(register(zh.code), "code-", "code-zh"));
 
-    const base = `${register(ja.primary)}, ${quote(ja.fallback)}`;
-    const paired = register(ja.paired);
+    const base = `${registerBody(ja.primary)}, ${quote(ja.fallback)}`;
+    const paired = registerBody(ja.paired);
     const jaVars = mincho(base, paired, "");
     if (serifCode) {
         const code = register(ja.code);
@@ -173,9 +177,15 @@ function checkReferences(families, css) {
  * @param {Selection} selection 五组选择的完整键值
  * @param {string} style 公共样式原文
  * @param {number} timestamp Unix 整数秒
+ * @param {number} [scale] RoGaramond 小写缩放百分比
+ * @param {string} [bodyWeight] 正文 400 对应的字面 R 或 M
  * @returns {{filename: string, css: string, previewCss: string}}
  */
-export function render(selection, style, timestamp) {
+export function render(selection, style, timestamp, scale = lowercaseScale.default, bodyWeight = "M") {
+    if (bodyWeight !== "R" && bodyWeight !== "M") throw new Error("正文 400 字重无效");
+    if (!Number.isInteger(scale) || scale < lowercaseScale.min || scale > lowercaseScale.max) {
+        throw new Error("英文小写缩放比例无效");
+    }
     if (!Number.isSafeInteger(timestamp) || timestamp < 0) throw new Error("生成时间必须是非负整数秒");
     if (!style.trim()) throw new Error("公共样式为空");
     if (!selection || Object.keys(selection).length !== axes.length || !axes.every(key => Object.hasOwn(selection, key))) {
@@ -201,7 +211,7 @@ export function render(selection, style, timestamp) {
 @version      ${timestamp}
 @preprocessor default
 ==/UserStyle== */`;
-    const {families, variables} = compose(selected);
+    const {families, variables} = compose(selected, scale, bodyWeight === "M");
     const rules = variables + "\n\n" + style;
     checkReferences(families, rules);
     const blocks = families.map(f => renderFamily(f, selected.italic.useKai));
