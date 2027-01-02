@@ -1,6 +1,7 @@
 * { box-sizing: border-box }
 
 :root {
+    scrollbar-gutter: stable;
     --ink: #192c26;
     --accent: #126052;
     --line: #d4dfd8;
@@ -237,7 +238,61 @@ textarea {
     white-space: pre;
     font: 13px/1.5 monospace;
 }
-iframe { width: 100%; border: 1px solid var(--line); border-radius: 14px; background: white }
+.samples {
+    container-type: inline-size;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: white;
+}
+.samples:has(iframe[hidden]) { display: none }
+.sample-tools {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 14px clamp(14px, 3cqi, 26px);
+    background: white;
+    border-bottom: 1px solid var(--line);
+    border-radius: 14px 14px 0 0;
+}
+.sample-switch {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    padding: 4px;
+    border-radius: 10px;
+    background: #eff4f1;
+}
+.sample-switch button {
+    min-height: 34px;
+    padding: 0 clamp(8px, 1.45cqi, 14px);
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    font-size: 14px;
+    color: #425b52;
+    white-space: nowrap;
+}
+.sample-switch button:hover { background: #dfece5 }
+.sample-switch button[aria-pressed="true"] { background: var(--accent); color: white; font-weight: 650 }
+.sample-weight { flex: 1; display: flex; align-items: center; gap: 12px }
+.sample-weight label { white-space: nowrap; font-size: 14px }
+.sample-weight input { flex: 1; min-width: 0; margin: 0; accent-color: var(--accent); cursor: pointer }
+.sample-weight output { min-width: 3ch; text-align: right; font-size: 14px; color: var(--accent); font-variant-numeric: tabular-nums }
+iframe { display: block; width: 100%; border: 0; border-radius: 0 0 14px 14px; background: white }
+@container (max-width: 640px) {
+    .sample-tools { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px }
+    .sample-switch button { padding: 0; min-height: 38px }
+    .sample-weight { padding-inline: 5px; min-height: 28px }
+}
+@container (max-width: 360px) {
+    .sample-tools { padding-inline: 8px }
+    .sample-switch button { font-size: 13px }
+}
+@media (forced-colors: active) {
+    .sample-switch button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px }
+}
 
 @container (max-width: 615px) {
     .font-columns { display: block }

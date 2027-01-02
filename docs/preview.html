@@ -12,7 +12,7 @@ header { display: flex; align-items: center; gap: 12px; padding-top: 18px; color
 input { flex: 1; min-width: 0; margin: 0; accent-color: #126052 }
 output { font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right }
 section { padding: clamp(20px, 3vw, 30px) 0; font-size: clamp(16px, 2.4vw, 18px); line-height: 1.8; overflow-wrap: anywhere }
-section + section { border-top: 1px solid #e1e8e3 }
+section:not([hidden]) ~ section { border-top: 1px solid #e1e8e3 }
 small { display: block; font-size: 13px; font-weight: 550; color: #126052; letter-spacing: .06em; margin-bottom: 8px }
 p { margin: 5px 0 0; text-wrap: pretty }
 pre { margin: 0; white-space: pre-wrap; font-size: clamp(14px, 2.2vw, 17px); line-height: 1.7 }

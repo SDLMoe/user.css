@@ -211,6 +211,23 @@ frame.addEventListener("load", () => {
         fail("无法载入预览样文，请刷新页面。");
         return;
     }
+    // 外层负责滚动，避免调整 iframe 高度前短暂出现内层滚动条。
+    samples.ownerDocument.documentElement.style.overflow = "hidden";
+    // 字重控件沿用样文页的事件和状态，移到外层才能随整页滚动吸顶。
+    const controls = samples.querySelector("header");
+    document.querySelector(".sample-weight").replaceChildren(...controls.children);
+    controls.remove();
+    const panel = document.querySelector(".samples");
+    const buttons = panel.querySelectorAll("[data-sample]");
+    const sections = samples.querySelectorAll("section");
+    function selectSample(button) {
+        const id = button.dataset.sample;
+        for (const section of sections) section.hidden = id !== "all" && section.id !== id;
+        for (const item of buttons) item.setAttribute("aria-pressed", String(item === button));
+        if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({block: "start"});
+    }
+    for (const button of buttons) button.onclick = () => selectSample(button);
+    selectSample(panel.querySelector('[aria-pressed="true"]'));
     resize.observe(samples);
     update();
 });
