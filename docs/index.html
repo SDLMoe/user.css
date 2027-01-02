@@ -14,20 +14,27 @@
     </header>
     <main>
         <aside aria-label="字体配置">
-            <form>
+            <form autocomplete="off">
                 <label>正文 400 字重
                     <select id="body-weight">
                         <option value="M">M（Medium）</option>
                         <option value="R">R（Regular / Book）</option>
                     </select>
                 </label>
+                <label class="ligatures">代码字体连写
+                    <input id="code-ligatures" type="checkbox" checked>
+                </label>
             </form>
             <div class="scale">
                 <label for="lowercase">英文小写缩放</label>
                 <output for="lowercase"></output>
-                <input id="lowercase" type="range" step="1">
+                <input id="lowercase" type="range" step="1" autocomplete="off">
             </div>
             <div class="actions">
+                <button id="save" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v6h9V3M7 21v-8h10v8"/></svg>
+                    保存配置
+                </button>
                 <button id="copy" disabled>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
                     复制源码

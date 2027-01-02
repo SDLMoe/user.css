@@ -3,6 +3,7 @@ import {render} from "./render.js";
 
 const form = document.querySelector("form");
 const bodyWeight = /** @type {HTMLSelectElement} */ (document.getElementById("body-weight"));
+const codeLigatures = /** @type {HTMLInputElement} */ (document.getElementById("code-ligatures"));
 const scale = /** @type {HTMLInputElement} */ (document.getElementById("lowercase"));
 const scaleValue = document.querySelector("output");
 scale.min = String(lowercaseScale.min);
@@ -10,9 +11,11 @@ scale.max = String(lowercaseScale.max);
 scale.defaultValue = String(lowercaseScale.default);
 const frame = document.querySelector("iframe");
 const status = document.querySelector('[role="status"]');
+const save = /** @type {HTMLButtonElement} */ (document.getElementById("save"));
 const copy = /** @type {HTMLButtonElement} */ (document.getElementById("copy"));
 const download = /** @type {HTMLButtonElement} */ (document.getElementById("download"));
 const source = document.querySelector("textarea");
+const storageKey = "user.css:config";
 
 for (const [key, axis] of Object.entries(matrix)) {
     const label = document.createElement("label");
@@ -23,6 +26,34 @@ for (const [key, axis] of Object.entries(matrix)) {
     label.append(select);
     form.insertBefore(label, bodyWeight.parentElement);
 }
+
+function readConfig() {
+    const selection = /** @type {import("./render.js").Selection} */ (Object.fromEntries(new FormData(form)));
+    return {selection, bodyWeight: bodyWeight.value, codeLigatures: codeLigatures.checked, scale: scale.valueAsNumber};
+}
+
+function restoreConfig() {
+    let saved;
+    try {
+        const text = localStorage.getItem(storageKey);
+        if (!text) return;
+        saved = JSON.parse(text);
+    } catch {
+        // 本地存储不可用或内容损坏时，仍可使用默认配置。
+        return;
+    }
+    if (!saved || typeof saved !== "object") return;
+    for (const select of form.querySelectorAll("select")) {
+        const value = select === bodyWeight ? saved.bodyWeight : saved.selection?.[select.name];
+        if (Array.from(select.options).some(option => option.value === value)) select.value = value;
+    }
+    if (typeof saved.codeLigatures === "boolean") codeLigatures.checked = saved.codeLigatures;
+    if (Number.isInteger(saved.scale) && saved.scale >= lowercaseScale.min && saved.scale <= lowercaseScale.max) {
+        scale.valueAsNumber = saved.scale;
+    }
+}
+
+restoreConfig();
 
 let style;
 let preview;
@@ -38,7 +69,7 @@ function feedback(message, error = false) {
 
 function fail(message) {
     current = null;
-    copy.disabled = download.disabled = true;
+    save.disabled = copy.disabled = download.disabled = true;
     frame.hidden = true;
     if (preview) preview.textContent = "";
     feedback(message, true);
@@ -49,16 +80,26 @@ function update() {
     scale.setAttribute("aria-valuetext", scaleValue.value);
     if (!style || !preview) return;
     try {
-        const selection = /** @type {import("./render.js").Selection} */ (Object.fromEntries(new FormData(form)));
-        current = render(selection, style, Math.floor(Date.now() / 1000), scale.valueAsNumber, bodyWeight.value);
+        const config = readConfig();
+        current = render(config.selection, style, Math.floor(Date.now() / 1000),
+            config.scale, config.bodyWeight, config.codeLigatures);
         preview.textContent = current.previewCss;
         frame.hidden = false;
         feedback("");
-        copy.disabled = download.disabled = false;
+        save.disabled = copy.disabled = download.disabled = false;
     } catch (error) {
         fail(error.message + "。请重新选择或刷新页面。");
     }
 }
+
+save.addEventListener("click", () => {
+    try {
+        localStorage.setItem(storageKey, JSON.stringify(readConfig()));
+        feedback("已保存到此浏览器，下次打开时自动恢复。");
+    } catch {
+        feedback("保存失败，请检查浏览器的站点存储权限或可用空间。", true);
+    }
+});
 
 copy.addEventListener("click", async () => {
     const result = current;

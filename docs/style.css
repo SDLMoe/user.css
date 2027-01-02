@@ -102,6 +102,7 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
              .react-code-text, .blob-code-inner, .blob-num, .commit-ref, .sha, .sha-block) {
         &, & * {
             font-family: var(--hg-mono) !important;
+            font-variant-ligatures: var(--hg-code-ligatures) !important;
             text-autospace: no-autospace;
             text-spacing-trim: space-all;
         }
@@ -257,6 +258,7 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
 
         :scope :is(pre, code), :scope :is(pre, code) * {
             font-family: var(--hg-mono) !important;
+            font-variant-ligatures: var(--hg-code-ligatures) !important;
             text-autospace: no-autospace;
             text-spacing-trim: space-all;
             letter-spacing: normal;

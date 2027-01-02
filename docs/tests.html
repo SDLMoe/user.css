@@ -35,6 +35,12 @@ function test(style) {
     for (const row of combinations) {
         const selection = Object.fromEntries(axes.map(([key], i) => [key, row[i].key]));
         const {filename, css, previewCss} = render(selection, style, timestamp);
+        const off = render(selection, style, timestamp, 107, "M", false);
+        const enabled = "--hg-code-ligatures: common-ligatures contextual;";
+        assert(previewCss.includes(enabled) && off.filename === filename, "默认连写与文件名 " + filename);
+        for (const [on, disabled] of [[css, off.css], [previewCss, off.previewCss]]) {
+            assert(disabled === on.replace(enabled, "--hg-code-ligatures: none;"), "连写只改变代码配置 " + filename);
+        }
         const regular = render(selection, style, timestamp, 107, "R");
         assert(regular.filename === filename && regular.css === css.replace(previewCss, () => regular.previewCss), "正文档位不改变元数据和站点规则");
         const ja = selection.ja === "tsukumin" ? "TsukuMinPr6N-R" : "RoHMinchoPr5N-Book";
@@ -76,6 +82,7 @@ function test(style) {
     const defaults = Object.fromEntries(axes.map(([key, axis]) => [key, axis.options[0].key]));
     const generate = (selection = defaults, text = style, time = timestamp) => render(selection, text, time);
     const baseline = generate();
+    rejects(() => render(defaults, style, timestamp, 107, "M", "false"), "代码字体连写选项无效");
     assert(render(defaults, style, timestamp, 107, "M").css === baseline.css, "默认正文 M");
     rejects(() => render(defaults, style, timestamp, 107, "B"), "正文 400 字重无效");
     const lowerFaces = baseline.previewCss.split("@font-face {").filter(block => block.includes('font-family: "HG Serif Lower";'));
@@ -121,7 +128,7 @@ try {
     const response = await fetch("./style.css");
     if (!response.ok) throw new Error("公共样式加载失败 " + response.status);
     test(await response.text());
-    output.textContent = "通过全部 72 种组合的正文 R/M、英文小写缩放、元数据、字体回退、变量与非法输入检查。";
+    output.textContent = "通过全部 72 种组合的正文 R/M、代码字体连写、英文小写缩放、元数据、字体回退、变量与非法输入检查。";
 } catch (error) {
     output.textContent = "失败\n" + error.stack;
     throw error;

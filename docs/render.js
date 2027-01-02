@@ -179,9 +179,11 @@ function checkReferences(families, css) {
  * @param {number} timestamp Unix 整数秒
  * @param {number} [scale] RoGaramond 小写缩放百分比
  * @param {string} [bodyWeight] 正文 400 对应的字面 R 或 M
+ * @param {boolean} [codeLigatures] 代码连字与上下文替换
  * @returns {{filename: string, css: string, previewCss: string}}
  */
-export function render(selection, style, timestamp, scale = lowercaseScale.default, bodyWeight = "M") {
+export function render(selection, style, timestamp, scale = lowercaseScale.default, bodyWeight = "M", codeLigatures = true) {
+    if (typeof codeLigatures !== "boolean") throw new Error("代码字体连写选项无效");
     if (bodyWeight !== "R" && bodyWeight !== "M") throw new Error("正文 400 字重无效");
     if (!Number.isInteger(scale) || scale < lowercaseScale.min || scale > lowercaseScale.max) {
         throw new Error("英文小写缩放比例无效");
@@ -212,7 +214,8 @@ export function render(selection, style, timestamp, scale = lowercaseScale.defau
 @preprocessor default
 ==/UserStyle== */`;
     const {families, variables} = compose(selected, scale, bodyWeight === "M");
-    const rules = variables + "\n\n" + style;
+    const ligatures = codeLigatures ? "common-ligatures contextual" : "none";
+    const rules = `${variables}\n:root { --hg-code-ligatures: ${ligatures}; }\n\n${style}`;
     checkReferences(families, rules);
     const blocks = families.map(f => renderFamily(f, selected.italic.useKai));
     // 配置页和预览框只使用当前选择。导出时仅包裹公共规则，站点规则保持顶层。

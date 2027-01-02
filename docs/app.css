@@ -55,10 +55,13 @@ select {
     padding-right: 32px;
     background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23126052' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 13px center;
 }
+.ligatures { display: flex; align-items: center; justify-content: space-between; min-height: 32px; cursor: pointer }
+.ligatures input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer }
 .scale { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; margin-top: 16px }
 .scale output { color: var(--accent); font-variant-numeric: tabular-nums }
 .scale input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent) }
-.actions { display: flex; gap: 10px; margin-top: 26px }
+.actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 26px }
+#save { grid-column: 1 / -1 }
 button { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--accent); font-weight: 550; padding-inline: 5px }
 button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round }
 #download { background: var(--accent); color: white; border-color: var(--accent) }
@@ -90,6 +93,7 @@ iframe { width: 100%; border: 1px solid var(--line); border-radius: 14px; backgr
     main { grid-template-columns: minmax(0, 1fr); padding-top: 16px }
     aside { position: static; max-height: none }
     form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+    .ligatures { grid-column: 1 / -1 }
     select { background-position: right 8px center; padding-inline: 9px 26px; font-size: 14px }
     .actions, section { margin-top: 16px }
     section { padding-top: 12px }
