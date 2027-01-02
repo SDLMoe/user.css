@@ -18,14 +18,21 @@ const download = /** @type {HTMLButtonElement} */ (document.getElementById("down
 const source = document.querySelector("textarea");
 const storageKey = "user.css:config";
 
-for (const [key, axis] of Object.entries(matrix)) {
+const families = document.getElementById("families");
+const fields = {prose: "全局字体", zh: "中文衬线", ja: "日文衬线", en: "英文衬线",
+    ipa: "国际音标", cyrillic: "西里尔", mono: "代码字体", italic: "中日斜体"};
+for (const [key, text] of Object.entries(fields)) {
+    const axis = matrix[key];
     const label = document.createElement("label");
-    label.textContent = axis.label;
+    label.className = "field";
+    label.textContent = text;
     const select = document.createElement("select");
     select.name = key;
+    select.setAttribute("aria-label", axis.label);
     for (const option of axis.options) select.add(new Option(option.label, option.key));
     label.append(select);
-    form.insertBefore(label, bodyWeight.parentElement);
+    if (key === "italic") bodyWeight.parentElement.after(label);
+    else families.append(label);
 }
 
 const english = /** @type {HTMLSelectElement} */ (form.querySelector('select[name="en"]'));
@@ -82,7 +89,7 @@ function restoreConfig() {
 }
 
 restoreConfig();
-const check = setupCheck();
+const check = setupCheck(form, bodyWeight);
 
 let style;
 let preview;

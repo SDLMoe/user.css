@@ -111,7 +111,7 @@ function mincho(base, paired, prefix) {
 }
 
 /** @param {Profiles} profiles @param {number} scale @param {boolean} medium */
-function compose({zh, ja, en, ipa, cyrillic, mono, prose}, scale, medium) {
+export function compose({zh, ja, en, ipa, cyrillic, mono, prose}, scale, medium) {
     const families = commonFamilies(scale, medium, en);
     function register(family) {
         if (!family) return "";

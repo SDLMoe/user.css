@@ -1,4 +1,5 @@
-import {localSource} from "./render.js";
+import {lowercaseScale, matrix} from "./fonts.js";
+import {compose, localSource} from "./render.js";
 
 const links = {
     charis: "https://software.sil.org/charis/download/",
@@ -95,6 +96,41 @@ export function fontList({families, selected: {zh, ja, en, ipa, cyrillic, mono, 
     return {primary, optional};
 }
 
+// 只替换正在比较的选项，沿用生成器的字重映射。全局模式比较整套主选字体。
+/** @param {FontConfig} result @param {string} bodyWeight */
+export function optionSources({selected, families}, bodyWeight) {
+    const options = new Map();
+    const current = fontList({selected, families});
+    for (const [axis, {options: choices}] of Object.entries(matrix)) {
+        for (const option of choices) {
+            if ("useCharis" in option) {
+                options.set(option.key, option.faces.map(f => localSource(f.local)));
+                continue;
+            }
+            const variant = {...selected, [axis]: option};
+            const {primary} = selected[axis] === option ? current : fontList({
+                selected: variant,
+                families: compose(variant, lowercaseScale.default, bodyWeight === "M").families,
+            });
+            const rows = axis === "prose" ? primary : primary.filter(row => row.axis === axis);
+            options.set(option.key, rows.flatMap(row => row.sources.map(s => s.src)));
+        }
+    }
+    // 正文档位只比较会随 R/M 切换的字面。
+    for (const weight of ["M", "R"]) {
+        const medium = weight === "M";
+        const fonts = weight === bodyWeight ? families : compose(selected, lowercaseScale.default, medium).families;
+        const zh = selected.zh.primary ? ["HG Serif ZH"] : ["HG Serif SC Text", "HG Serif TC Text"];
+        const body = fonts.filter(f => [...zh, "HG Serif JA"].includes(f.alias));
+        const faces = body.flatMap(f => f.faces.filter(face => face.weight === 400));
+        faces.push(...selected.en.faces.filter(face => Array.isArray(face.weight) || face.weight === (medium ? 500 : 400)));
+        const charis = [selected.ipa, selected.cyrillic].find(option => option.useCharis);
+        if (charis) faces.push(...charis.faces.filter(f => f.weight === (medium ? 500 : 400)));
+        options.set(weight, faces.map(face => localSource(face.local)));
+    }
+    return options;
+}
+
 function faceLabel([ps, full]) {
     if (ps.startsWith("NewYork-") || ps.startsWith("SFPro-")) return ps.endsWith("Italic") ? "可变斜体" : "可变正体";
     if (ps.startsWith("FZFW-")) return ps.split("-")[2];
@@ -121,11 +157,35 @@ async function probe(src) {
     }
 }
 
-export function setupCheck() {
+/** @param {HTMLFormElement} form @param {HTMLSelectElement} bodyWeight */
+export function setupCheck(form, bodyWeight) {
     const summary = document.getElementById("availability");
     const list = document.getElementById("font-list");
     const extras = document.getElementById("optional-list");
     const retry = /** @type {HTMLButtonElement} */ (document.getElementById("recheck"));
+    // 保留原生菜单与键盘操作。收起时单独对齐名称和可用数量。
+    const compact = {sans: "按站点", serif: "全局衬线", M: "Medium", R: "Regular / Book"};
+    const options = [];
+    for (const select of form.querySelectorAll("select")) {
+        const picker = element("span", "", "picker");
+        const name = element("span", "", "chosen");
+        const badge = element("span", "", "badge");
+        name.setAttribute("aria-hidden", "true");
+        badge.setAttribute("aria-hidden", "true");
+        select.before(picker);
+        picker.append(name, badge, select);
+        for (const option of select.options) {
+            const label = option.text;
+            function display(text = "", state = "") {
+                if (!option.selected) return;
+                name.textContent = compact[option.value] ?? label;
+                badge.textContent = text;
+                badge.dataset.state = state;
+            }
+            display();
+            options.push({option, label, display});
+        }
+    }
     const cache = new Map();
     function available(src) {
         if (!cache.has(src)) cache.set(src, probe(src));
@@ -191,6 +251,20 @@ export function setupCheck() {
         }
         show(primary, list);
         show(optional, extras);
+        for (const {display} of options) display();
+        if (supported) {
+            const choices = optionSources(result, bodyWeight.value);
+            for (const {option, label, display} of options) {
+                const sources = choices.get(option.value);
+                pending.push(Promise.all(sources.map(available)).then(states => {
+                    if (current !== result) return;
+                    const n = states.filter(Boolean).length;
+                    const text = states.length ? `${n}/${states.length}` : option.value === "native" ? "无需另装" : "未检测";
+                    display(text, !states.length ? "" : n === states.length ? "full" : n ? "partial" : "none");
+                    option.textContent = `${label} · ${text}`;
+                }));
+            }
+        }
         await Promise.all(pending);
         if (current !== result) return;
         summary.textContent = supported ? `主选字面 ${loaded}/${total} 可用` : "此浏览器不支持检测";
