@@ -16,9 +16,20 @@ section:not([hidden]) ~ section { border-top: 1px solid #e1e8e3 }
 small { display: block; font-size: 13px; font-weight: 550; color: #126052; letter-spacing: .06em; margin-bottom: 8px }
 p { margin: 5px 0 0; text-wrap: pretty }
 pre { margin: 0; white-space: pre-wrap; font-size: clamp(14px, 2.2vw, 17px); line-height: 1.7 }
-code em { color: #596f68 }
-code b { color: #98452e }
-code span { color: #116559 }
+/* IntelliJ IDEA Light 的 TypeScript 配色。字重和连字由预览控件决定。 */
+#code pre { color: #080808 }
+#code .comment { color: #8c8c8c; font-style: italic }
+#code .keyword, #code .primitive { color: #0033b3 }
+#code .number { color: #1750eb }
+#code .string { color: #067d17 }
+#code .escape { color: #0037a6 }
+#code .regexp { color: #264eff }
+#code .function { color: #00627a }
+#code .method { color: #914c07 }
+#code .field { color: #871094 }
+#code .global { color: #830091 }
+#code .local { color: #2a8c7c }
+#code .parameter { text-decoration: underline; text-underline-offset: .14em }
 
 /* 在样文中模拟阅读站点，界面和代码继续使用当前组合的规则。 */
 .reading { line-height: 1.55 }
@@ -87,47 +98,47 @@ code span { color: #116559 }
   </section>
   <section id="code">
     <small>CODE　/　代码</small>
-    <pre><code><em>// 等宽代码字体测试 (Monospace Font Test)
+    <pre><code class="language-typescript"><span class="comment">// 等宽代码字体测试 (Monospace Font Test)
 // 易混淆字符: 0 O o | 1 l I | 2 Z | 5 S | 8 B | 6 G | 9 g q | rn m | vv w
-// 符号与括号: () [] {} &lt;&gt; `'"" ;:,. _-~^$@#%&amp;*+= /\ ?!</em>
+// 符号与括号: () [] {} &lt;&gt; `'"" ;:,. _-~^$@#%&amp;*+= /\ ?!</span>
 
-<b>interface</b> TypographyConfig {
-  fontFamily: string;
-  sizePx: number;
-  lineHeight: number;
-  ligatures: boolean; <em>// 连字测试: =&gt; -&gt; === !== != &lt;= &gt;= &amp;&amp; || :: ...</em>
+<span class="keyword">interface</span> TypographyConfig {
+  <span class="field">fontFamily</span>: <span class="primitive">string</span>;
+  <span class="field">sizePx</span>: <span class="primitive">number</span>;
+  <span class="field">lineHeight</span>: <span class="primitive">number</span>;
+  <span class="field">ligatures</span>: <span class="primitive">boolean</span>; <span class="comment">// 连字测试: =&gt; -&gt; === !== != &lt;= &gt;= &amp;&amp; || :: ...</span>
 }
 
-<b>export const</b> defaultConfig: TypographyConfig = {
-  fontFamily: <span>"JetBrains Mono, Fira Code, monospace"</span>,
-  sizePx: 14,
-  lineHeight: 1.5,
-  ligatures: true,
+<span class="keyword">export const</span> <span class="global">defaultConfig</span>: TypographyConfig = {
+  <span class="field">fontFamily</span>: <span class="string">"JetBrains Mono, Fira Code, monospace"</span>,
+  <span class="field">sizePx</span>: <span class="number">14</span>,
+  <span class="field">lineHeight</span>: <span class="number">1.5</span>,
+  <span class="field">ligatures</span>: <span class="keyword">true</span>,
 };
 
-<b>async function</b> verifyAlignment(items: readonly string[]): Promise&lt;number&gt; {
-  <b>const</b> regex = /^[a-zA-Z0-9_]+(?:[-.][a-zA-Z0-9_]+)*$/;
-  <b>let</b> score = 0;
+<span class="keyword">async function</span> <span class="function">verifyAlignment</span>(<span class="parameter">items</span>: <span class="keyword">readonly</span> <span class="primitive">string</span>[]): Promise&lt;<span class="primitive">number</span>&gt; {
+  <span class="keyword">const</span> <span class="local">regex</span> = <span class="regexp">/^[a-zA-Z0-9_]+(?:[-.][a-zA-Z0-9_]+)*$/</span>;
+  <span class="keyword">let</span> <span class="local">score</span> = <span class="number">0</span>;
 
-  <b>for</b> (<b>let</b> i = 0; i &lt; items.length; i++) {
-    <b>const</b> label = items[i] ?? <span>"null"</span>;
-    <b>if</b> (label !== <span>""</span> &amp;&amp; label.length &gt;= 2 &amp;&amp; label.length &lt;= 64) {
-      <b>const</b> matched = regex.test(label);
-      score += matched ? 10 : 0;
-      console.log(<span>`[${String(i).padStart(2, "0")}] ${label} -&gt; ${matched}`</span>);
+  <span class="keyword">for</span> (<span class="keyword">let</span> <span class="local">i</span> = <span class="number">0</span>; <span class="local">i</span> &lt; <span class="parameter">items</span>.<span class="field">length</span>; <span class="local">i</span>++) {
+    <span class="keyword">const</span> <span class="local">label</span> = <span class="parameter">items</span>[<span class="local">i</span>] ?? <span class="string">"null"</span>;
+    <span class="keyword">if</span> (<span class="local">label</span> !== <span class="string">""</span> &amp;&amp; <span class="local">label</span>.<span class="field">length</span> &gt;= <span class="number">2</span> &amp;&amp; <span class="local">label</span>.<span class="field">length</span> &lt;= <span class="number">64</span>) {
+      <span class="keyword">const</span> <span class="local">matched</span> = <span class="local">regex</span>.<span class="method">test</span>(<span class="local">label</span>);
+      <span class="local">score</span> += <span class="local">matched</span> ? <span class="number">10</span> : <span class="number">0</span>;
+      <span class="global">console</span>.<span class="method">log</span>(<span class="string">`[</span>${String(<span class="local">i</span>).<span class="method">padStart</span>(<span class="number">2</span>, <span class="string">"0"</span>)}<span class="string">] </span>${<span class="local">label</span>}<span class="string"> -&gt; </span>${<span class="local">matched</span>}<span class="string">`</span>);
     }
   }
 
-  <b>return</b> score &gt;= 100 || items.length === 0 ? score : -1;
+  <span class="keyword">return</span> <span class="local">score</span> &gt;= <span class="number">100</span> || <span class="parameter">items</span>.<span class="field">length</span> === <span class="number">0</span> ? <span class="local">score</span> : -<span class="number">1</span>;
 }
 
-<em>/* 中英混排等宽对齐测试 (CJK + ASCII alignment):
+<span class="comment">/* 中英混排等宽对齐测试 (CJK + ASCII alignment):
  * +------------+------------+------------+
  * | 中文字符   | English    | 0123456789 |
  * | 宽度对齐   | 1234567    | O0l1I|rn/m |
  * +------------+------------+------------+
- */</em>
-<b>const</b> result = items =&gt; items.map((v, k) =&gt; <span>`${k}: "${v}"`</span>).join(<span>"\n"</span>);</code></pre>
+ */</span>
+<span class="keyword">const</span> <span class="global">result</span> = <span class="parameter">items</span> =&gt; <span class="parameter">items</span>.<span class="method">map</span>((<span class="parameter">v</span>, <span class="parameter">k</span>) =&gt; <span class="string">`</span>${<span class="parameter">k</span>}<span class="string">: "</span>${<span class="parameter">v</span>}<span class="string">"`</span>).<span class="method">join</span>(<span class="string">"<span class="escape">\n</span>"</span>);</code></pre>
   </section>
   <section id="other" aria-label="其他">
     <div class="reading">
