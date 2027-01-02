@@ -70,7 +70,7 @@
 
 - **拉丁字母**使用 RoGaramond 四字面合并版（Book、Book Italic、Medium、Medium Italic）。默认正文用 Medium，粗体由浏览器从 Book 合成。缺少 RoGaramond 时回退到 Times New Roman。
 - **国际音标和西里尔字母**优先使用 Times New Roman。西里尔字母还可回退到 Georgia。
-- **表情**优先使用 [Twemoji Mozilla](https://github.com/mozilla/twemoji-colr)，也可直接使用系统的 Apple Color Emoji 或 Segoe UI Emoji。
+- **表情**优先使用 Twemoji Mozilla。可安装随仓库分发的 [Twemoji Mozilla.ttf](fonts/Twemoji-Mozilla/Twemoji%20Mozilla.ttf)，也可直接使用系统的 Apple Color Emoji 或 Segoe UI Emoji。
 
 > [!NOTE]
 > **Firefox 用户注意**

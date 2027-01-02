@@ -1,0 +1,23 @@
+Twemoji Mozilla 1.1.2 (unofficial build)
+
+Emoji artwork by Twitter and other Twemoji contributors.
+This fork includes changes by Sable contributors.
+https://github.com/jdecked/twemoji
+https://git.sable.moe/SableClient/twemoji
+
+The artwork is licensed under Creative Commons Attribution 4.0 International
+(CC BY 4.0). See LICENSE-CC-BY-4.0 and https://creativecommons.org/licenses/by/4.0/
+
+Font generation code
+Copyright 2016-2018, Mozilla Foundation
+Licensed under the Apache License, Version 2.0.
+See LICENSE-APACHE and https://www.apache.org/licenses/LICENSE-2.0
+https://git.sable.moe/SableClient/twemoji-font
+
+Build details
+Twemoji SVG assets 17.0.5 were converted to a COLR/CPAL TrueType font
+using the Sable font package 1.1.2 from the following source revision.
+https://git.sable.moe/SableClient/twemoji/src/commit/159ea148b46bcbbc710f4b69318f7158cc8febce
+
+This independent build does not imply endorsement by Mozilla, Twitter,
+Sable or any other contributor.
