@@ -7,6 +7,7 @@
 <script type="module">
 import {matrix} from "./fonts.js";
 import {render} from "./render.js";
+import {fontList} from "./check.js";
 
 const output = document.querySelector("pre");
 const timestamp = 1700000000;
@@ -25,6 +26,49 @@ function rejects(action, message) {
     throw new Error("应拒绝输入：" + message);
 }
 
+function checkList(result, selection) {
+    const {primary, optional} = fontList(result);
+    const groups = rows => rows.filter((row, i) => row.group !== rows[i - 1]?.group).map(row => row.group);
+    const expected = ["正文与标题", "专用字体"];
+    if (selection.italic === "kai") expected.push("中日文斜体");
+    if (selection.prose === "sans") expected.push("无衬线字体");
+    assert(groups(primary).join() === expected.join(), "主选字体分组顺序");
+    assert(groups(optional).join() === "中日文补字,西文备用,表情字体", "备用字体分组顺序");
+    const reading = primary.filter(row => row.group === "正文与标题");
+    assert([...new Set(reading.map(row => row.axis))].join() === "zh,ja,en", "中日英衬线顺序");
+    const special = primary.filter(row => row.group === "专用字体");
+    assert(special[0].name === result.selected.ipa.label && special.at(-1).axis === "mono", "音标、西里尔与代码顺序");
+    const sources = rows => rows.flatMap(row => row.sources.map(s => s.src));
+    const all = sources([...primary, ...optional]);
+    const usesCharis = result.selected.ipa.useCharis || result.selected.cyrillic.useCharis;
+    const main = sources(primary).join("\n");
+    const contains = text => main.includes(text);
+    assert(new Set(all).size === all.length, "重复检测同一字面");
+    const songRows = [...primary, ...optional].filter(row => row.original.startsWith("AR SYSong"));
+    assert(songRows.length === 6 && songRows.every(row => row.name.startsWith("文鼎")), "书苑宋中文名与原名");
+    assert(primary.some(row => row.role === "日文衬线" && row.name === result.selected.ja.label && row.original),
+        "日文衬线与下拉选项同名");
+    const hiragino = primary.filter(row => row.original.startsWith("Hiragino"));
+    assert(hiragino.length === (selection.prose === "sans" ? 3 : 0) &&
+        hiragino.every(row => row.name.startsWith("冬青")), "冬青黑体中文名与原名");
+    assert(contains("ARSYSong") === (selection.zh === "sysong"), "书苑宋主选和备用");
+    assert(contains("TsukuMinPr6N") === (selection.ja === "tsukumin"), "筑紫明朝主选和全宽回退");
+    assert(contains("HiraginoSans") === (selection.prose === "sans"), "无衬线清单");
+    const sf = primary.find(row => row.name === "SF Pro");
+    assert(selection.prose === "sans" ? sf?.sources.length === 2 : !sf, "SF Pro 仅在按站点模式检测正体和斜体");
+    assert(contains("KyokaICAPro") === (selection.italic === "kai"), "日文斜体清单");
+    assert(contains("FZJCGFKTK") === (selection.italic === "kai"), "中文斜体清单");
+    assert(!contains("Emoji") && !contains("Twemoji"), "备用字体不计入主选");
+    assert(contains("Charis-") === usesCharis && contains("TimesNewRoman") ===
+        !(result.selected.ipa.useCharis && result.selected.cyrillic.useCharis), "音标与西里尔主选去重");
+    assert(optional.filter(row => row.role.includes("表情")).length === 3, "表情字体清单");
+    const latin = primary.find(row => row.name === result.selected.en.label);
+    assert(latin.sources.length === result.selected.en.faces.length && latin.sources.every(s => s.local.length === 2), "单独检测西文字面");
+    const code = primary.find(row => row.role === "西文代码");
+    assert(code.sources.length === (selection.mono === "berkeleymonovf" ? 1 : 4), "代码可变字体去重");
+    for (const src of all) assert(result.previewCss.includes(src), "清单与样式不一致 " + src);
+}
+
 function test(style) {
     const axes = Object.entries(matrix);
     const combinations = axes.reduce((rows, [, axis]) =>
@@ -36,6 +80,7 @@ function test(style) {
         const row = combination.filter(option => !["rogaramond", "ipatimes", "cyrtimes"].includes(option.key));
         const selection = Object.fromEntries(axes.map(([key], i) => [key, combination[i].key]));
         const result = render(selection, style, timestamp);
+        checkList(result, selection);
         const {filename, css, previewCss} = result;
         const off = render(selection, style, timestamp, undefined, "M", false);
         const enabled = "--hg-code-ligatures: common-ligatures contextual;";
@@ -44,6 +89,7 @@ function test(style) {
             assert(disabled === on.replace(enabled, "--hg-code-ligatures: none;"), "连写只改变代码配置 " + filename);
         }
         const regular = render(selection, style, timestamp, undefined, "R");
+        checkList(regular, selection);
         assert(regular.filename === filename && regular.css === css.replace(previewCss, () => regular.previewCss), "正文档位不改变元数据和站点规则");
         const ja = selection.ja === "tsukumin" ? "TsukuMinPr6N-R" : "RoHMinchoPr5N-Book";
         assert(regular.previewCss.includes(`font-weight: 400;\n    src: local("${ja}")`), "日文 R " + filename);
@@ -152,7 +198,7 @@ try {
     const response = await fetch("./style.css");
     if (!response.ok) throw new Error("公共样式加载失败 " + response.status);
     test(await response.text());
-    output.textContent = "通过全部 576 种组合的音标与西里尔字母、正文 R/M、代码字体连写、英文小写缩放、元数据、字体回退、变量与非法输入检查。";
+    output.textContent = "通过全部 576 种组合的字体清单、音标与西里尔字母、正文 R/M、代码字体连写、英文小写缩放、元数据、字体回退、变量与非法输入检查。";
 } catch (error) {
     output.textContent = "失败\n" + error.stack;
     throw error;

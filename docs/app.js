@@ -1,5 +1,6 @@
 import {lowercaseScale, matrix} from "./fonts.js";
 import {render} from "./render.js";
+import {setupCheck} from "./check.js";
 
 const form = document.querySelector("form");
 const bodyWeight = /** @type {HTMLSelectElement} */ (document.getElementById("body-weight"));
@@ -32,6 +33,8 @@ const defaultScales = Object.fromEntries(matrix.en.options.map(o => [o.key, o.sc
 const scales = {...defaultScales};
 english.addEventListener("change", () => { scale.valueAsNumber = scales[english.value]; });
 scale.addEventListener("input", () => { scales[english.value] = scale.valueAsNumber; });
+
+let checked;
 
 function readConfig() {
     const selection = /** @type {import("./render.js").Selection} */ (Object.fromEntries(new FormData(form)));
@@ -79,6 +82,7 @@ function restoreConfig() {
 }
 
 restoreConfig();
+const check = setupCheck();
 
 let style;
 let preview;
@@ -112,6 +116,11 @@ function update() {
         frame.hidden = false;
         feedback("");
         save.disabled = copy.disabled = download.disabled = false;
+        const key = JSON.stringify([config.selection, config.bodyWeight]);
+        if (checked !== key) {
+            checked = key;
+            check(current);
+        }
     } catch (error) {
         fail(error.message + "。请重新选择或刷新页面。");
     }

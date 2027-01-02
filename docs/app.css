@@ -68,7 +68,89 @@ button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke
 select:hover, button:enabled:hover { border-color: var(--accent) }
 #download:enabled:hover { background: #0b4b40 }
 button:disabled { opacity: .55; cursor: default }
+.icon-button { width: 36px; min-height: 36px; border: 0; padding: 0; background: transparent }
+.icon-button:enabled:hover, .icon-button:has(+ :popover-open) { background: #edf5f0 }
 :focus-visible { outline: 3px solid #b3641b; outline-offset: 2px }
+a { color: var(--accent); text-underline-offset: 3px }
+.guide {
+    --inset: clamp(14px, 2vw, 26px);
+    position: relative;
+    margin-bottom: 16px;
+    padding: 0 var(--inset);
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    color: #52655d;
+    font-size: 14px;
+}
+details + details, #optional { border-top: 1px solid var(--line) }
+details[open] { padding-bottom: 18px }
+summary { padding: 13px 0; cursor: pointer; font-weight: 600; color: var(--accent) }
+summary:hover { color: #0b4b40 }
+#fonts > summary { margin-right: 32px }
+#availability { float: right; color: #52655d; font-size: 13px; line-height: 22px; font-variant-numeric: tabular-nums; font-weight: 400 }
+#recheck { position: absolute; top: 6px; right: calc(var(--inset) - 9px) }
+#recheck svg { width: 18px; height: 18px; stroke-width: 2 }
+#font-list, #optional-list { container-type: inline-size }
+.font-columns, .font-row {
+    display: grid;
+    grid-template-columns: 112px minmax(168px, 1fr) 44px minmax(0, 2fr);
+    align-items: center;
+    gap: 6px 14px;
+    margin-inline: -8px;
+    padding: 10px 8px;
+    overflow-wrap: anywhere;
+}
+.font-columns { font-size: 12px; font-weight: 550; background: #f3f6f3; border-radius: 6px; padding-block: 7px }
+.font-columns h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--accent) }
+.font-row + .font-columns { margin-top: 6px }
+.font-row + .font-row { border-top: 1px solid #e6ece8 }
+.font-row:focus-within {
+    background: #f0f7f3;
+    box-shadow: inset 3px 0 var(--accent);
+}
+.font-role { font-size: 13px }
+.font-name { position: relative; justify-self: start; font-weight: 550 }
+span.font-name { color: var(--ink) }
+.font-original { display: block; font: 400 12px/1.5 system-ui, sans-serif; color: #52655d }
+@media (hover: hover) {
+    .font-row:hover {
+        background: #f0f7f3;
+        box-shadow: inset 3px 0 var(--accent);
+    }
+    .weights > span:hover { outline: 1px solid currentColor }
+    .font-name:has(.font-original) { cursor: help }
+    .font-original {
+        position: absolute;
+        bottom: calc(100% + 5px);
+        left: 0;
+        z-index: 2;
+        width: max-content;
+        max-width: min(320px, 100cqi - 130px);
+        background: #192c26;
+        color: white;
+        border-radius: 6px;
+        box-shadow: 0 3px 10px #192c2626;
+        padding: 5px 9px;
+        pointer-events: none;
+        opacity: 0;
+    }
+    .font-name:is(:hover, :focus-visible) .font-original { opacity: 1 }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .font-row { transition: background-color .14s, box-shadow .14s }
+    .font-original { transition: opacity .14s }
+}
+.font-columns > :nth-child(3), .count { text-align: right }
+.count { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap }
+.font-row:has(.missing) .count { color: #94391d; font-weight: 600 }
+.font-row:has(.missing):has(.available) .count { color: #845513 }
+.weights { display: flex; flex-wrap: wrap; gap: 5px; font-size: 12px }
+.weights > span { padding: 2px 5px; border-radius: 4px; background: #f3f6f3 }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.weights .available { color: var(--accent); background: #e8f5ed }
+.weights .missing { color: #94391d; background: #fcf0ea }
+.weights .missing::before { content: "× "; font-weight: bold }
 section { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 18px; color: #52655d }
 h2 { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink) }
 p { margin: 8px 0 0; font-size: 13px; line-height: 1.75; overflow-wrap: anywhere }
@@ -87,6 +169,18 @@ textarea {
 }
 iframe { width: 100%; border: 1px solid var(--line); border-radius: 14px; background: white }
 
+@container (max-width: 615px) {
+    .font-columns { display: block }
+    .font-columns > span { display: none }
+    .font-row { grid-template-columns: 112px 1fr auto }
+    .weights { grid-column: 2 / -1 }
+}
+@container (max-width: 400px) {
+    .font-row { grid-template-columns: 1fr auto; row-gap: 4px }
+    .count { grid-area: 1 / 2 }
+    .font-name, .weights { grid-column: 1 / -1 }
+    .font-original { max-width: 100cqi }
+}
 @media (max-width: 760px) {
     :root { --gap: 18px }
     header { padding: 18px 0 }

@@ -53,7 +53,27 @@
                 <p>也可以将下载的文件拖到浏览器标签栏，在 Stylus 中确认安装。</p>
             </section>
         </aside>
-        <iframe title="多语言字体预览" hidden></iframe>
+        <div>
+            <div class="guide">
+                <button id="recheck" class="icon-button" type="button" aria-label="重新检测字体" title="重新检测字体" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20.5 9.5 18 7a8.1 8.1 0 1 0 1.7 8M20.5 4v5.5H15"/>
+                    </svg>
+                </button>
+                <details id="fonts">
+                    <summary>字体清单 <span id="availability" aria-live="polite"></span></summary>
+                    <div id="font-list"></div>
+                    <details id="optional">
+                        <summary>按需安装与备用字体</summary>
+                        <div id="optional-list"></div>
+                        <p>缺少所选英文衬线字体或 Charis 时，回退到 Times New Roman。西里尔字母还可回退到 Georgia。</p>
+                        <p>表情字体任选一种即可。优先使用 Twemoji Mozilla，点击字体名可下载仓库中的字体文件。也可以沿用系统表情。</p>
+                    </details>
+                    <p>按常用语言安装即可。检测在本机完成，不检查单个字符。若已安装仍不可用，请核对字体版本和名称，或在普通窗口重新检测。<a href="https://support.mozilla.org/zh-CN/kb/firefox-protection-against-fingerprinting">Firefox 防指纹保护</a>可能限制网页使用本机字体。</p>
+                </details>
+            </div>
+            <iframe title="多语言字体预览" hidden></iframe>
+        </div>
     </main>
 </body>
 </html>

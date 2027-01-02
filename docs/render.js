@@ -16,6 +16,11 @@ function quote(name) {
     return JSON.stringify(name);
 }
 
+/** @param {string[]} names */
+export function localSource(names) {
+    return names.map(name => `local(${quote(name)})`).join(", ");
+}
+
 function checkKeys(keys, label) {
     if (!keys.length || new Set(keys).size !== keys.length) {
         throw new Error(`${label} 缺少选项或存在重复键`);
@@ -78,7 +83,7 @@ function renderFamily(family, useKai) {
             });
             fields.push("font-variation-settings: " + settings.join(", "));
         }
-        fields.push("src: " + face.local.map(local => `local(${quote(local)})`).join(", "));
+        fields.push("src: " + localSource(face.local));
         for (const range of face.ranges ?? []) checkRange(name, range);
         const ranges = face.ranges ?? family.ranges;
         if (ranges?.length) fields.push("unicode-range: " + ranges.join(", "));
