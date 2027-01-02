@@ -40,6 +40,21 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v6h9V3M7 21v-8h10v8"/></svg>
                     保存配置
                 </button>
+                <button class="icon-button" type="button" popovertarget="install" aria-label="如何安装到 Stylus" title="如何安装到 Stylus">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9.25"/>
+                        <path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.1-1.5 2.4M12 17h.01"/>
+                    </svg>
+                </button>
+                <div id="install" popover aria-labelledby="install-title" role="dialog">
+                    <h2 id="install-title">安装到浏览器</h2>
+                    <button class="icon-button" type="button" popovertarget="install" popovertargetaction="hide" aria-label="关闭安装说明">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                    </button>
+                    <p>先安装 <a href="https://add0n.com/stylus.html" target="_blank" rel="noopener">Stylus</a>，再任选一种方式。</p>
+                    <p><strong>复制源码</strong>　在 Stylus 管理器勾选「作为 UserCSS」，新建样式，粘贴源码并保存。</p>
+                    <p><strong>下载样式</strong>　将文件拖到浏览器标签栏，确认安装。若只显示源码，改用复制方式。</p>
+                </div>
                 <button id="copy" disabled>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
                     复制源码
@@ -52,11 +67,6 @@
             <p role="status">正在加载… 若长时间无响应，请检查站点文件并刷新页面。</p>
             <textarea hidden readonly aria-label="完整 UserCSS 源码" rows="7" spellcheck="false"></textarea>
             <noscript>请启用 JavaScript 后重新加载。</noscript>
-            <section>
-                <h2>安装到 Stylus</h2>
-                <p>复制源码后，在 Stylus 管理器勾选「作为 UserCSS」，新建样式，替换全部内容并保存。</p>
-                <p>也可以将下载的文件拖到浏览器标签栏，在 Stylus 中确认安装。</p>
-            </section>
         </aside>
         <div>
             <div class="guide">
@@ -75,6 +85,19 @@
                         <p>表情字体任选一种即可。优先使用 Twemoji Mozilla，点击字体名可下载仓库中的字体文件。也可以沿用系统表情。</p>
                     </details>
                     <p>按常用语言安装即可。检测在本机完成，不检查单个字符。若已安装仍不可用，请核对字体版本和名称，或在普通窗口重新检测。<a href="https://support.mozilla.org/zh-CN/kb/firefox-protection-against-fingerprinting">Firefox 防指纹保护</a>可能限制网页使用本机字体。</p>
+                </details>
+                <details id="help">
+                    <summary>排版思路</summary>
+                    <dl>
+                        <dt>阅读与界面</dt>
+                        <dd>默认「按站点」模式让百科正文和 AI 回答用衬线体，聊天输入框和按钮用无衬线体，方便区分阅读和操作区域。</dd>
+                        <dt>中日文字形</dt>
+                        <dd>简中、繁中和日文各有惯用的字形和标点。样式根据网页的语言标记选字，可在样文里对照「骨、直、令、返」。</dd>
+                        <dt>中西文混排</dt>
+                        <dd>单独缩放英文小写，让它和汉字大小更协调。代码中尽量让一个汉字占两个英文字母的宽度，方便对齐。</dd>
+                        <dt>标题与正文</dt>
+                        <dd>文鼎书苑宋按标题层级选字形，New York 和 SF Pro 随字号自动调整，兼顾小字的清晰度和大字的疏密。</dd>
+                    </dl>
                 </details>
             </div>
             <iframe title="多语言字体预览" hidden></iframe>

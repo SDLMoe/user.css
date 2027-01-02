@@ -96,7 +96,7 @@ select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; fo
 .scale input { flex: 1; min-width: 0; margin: 0; accent-color: var(--accent); cursor: pointer }
 .actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto 1fr 1fr;
     align-items: center;
     gap: 8px;
     margin-top: 16px;
@@ -113,6 +113,28 @@ button:enabled:hover { border-color: var(--accent) }
 button:disabled { opacity: .55; cursor: default }
 .icon-button { width: 36px; min-height: 36px; border: 0; padding: 0; background: transparent }
 .icon-button:enabled:hover, .icon-button:has(+ :popover-open) { background: #edf5f0 }
+.actions > .icon-button svg { width: 21px; height: 21px }
+#install {
+    width: min(320px, 100vw - 68px);
+    max-height: calc(100dvh - 32px);
+    padding: 16px 18px;
+    color: var(--ink);
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 6px 28px #192c2626;
+}
+#install .icon-button { position: absolute; top: 9px; right: 8px }
+#install p { color: #425b52 }
+#install strong { color: var(--accent) }
+@supports (position-area: top) {
+    #install {
+        position-area: top span-right;
+        position-try-fallbacks: flip-block;
+        inset: auto;
+        margin: 0 0 10px;
+    }
+}
 :focus-visible { outline: 3px solid #b3641b; outline-offset: 2px }
 a { color: var(--accent); text-underline-offset: 3px }
 .guide {
@@ -134,7 +156,9 @@ summary:hover { color: #0b4b40 }
 #availability { float: right; color: #52655d; font-size: 13px; line-height: 22px; font-variant-numeric: tabular-nums; font-weight: 400 }
 #recheck { position: absolute; top: 6px; right: calc(var(--inset) - 9px) }
 #recheck svg { width: 18px; height: 18px; stroke-width: 2 }
-section { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 18px; color: #52655d }
+#help dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; margin: 0; font-size: 13px; line-height: 1.7 }
+#help dt { color: var(--ink); font-weight: 600 }
+#help dd { margin: 0 }
 #font-list, #optional-list { container-type: inline-size }
 .font-columns, .font-row {
     display: grid;
@@ -255,6 +279,10 @@ iframe { width: 100%; border: 1px solid var(--line); border-radius: 14px; backgr
     form { display: grid; grid-template-columns: 1fr 1fr; gap: 22px }
     #typography { padding: 0; margin: 0; border: 0 }
     #typography h2 { display: none }
+}
+@media (max-width: 520px) {
+    #help dl { display: block }
+    #help dd + dt { margin-top: 10px }
 }
 @media (max-width: 380px) {
     aside { padding-inline: 12px }
