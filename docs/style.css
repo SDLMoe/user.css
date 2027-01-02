@@ -20,7 +20,7 @@
     --hg-h16: "HG Serif SC H16", "AR SYSongGB Display H16";
     --hg-h32: "HG Serif SC H32", "AR SYSongGB Display H32";
     --hg-song-fallback: "Source Han Serif SC VF", "Songti SC", "SimSun";
-    --hg-ipa-cyrillic: "HG Serif Times", "HG Cyrillic Georgia";
+    --hg-ipa-cyrillic: var(--hg-font-ipa) var(--hg-font-cyrillic) "HG Serif Times", "HG Cyrillic Georgia";
     --hg-latin: "HG Serif Lower", "HG Serif Western", var(--hg-ipa-cyrillic);
     --hg-serif: initial;
     --hg-code-serif: var(--hg-text), var(--hg-song-fallback);
@@ -96,6 +96,13 @@ body :is(.monaco-editor, .CodeMirror, .cm-editor, .ace_editor, .xterm,
 
     body :is(i, em, cite) {
         letter-spacing: var(--hg-italic-spacing, revert-layer);
+    }
+
+    /* 显式标记的音标整段使用同一字体，包含嵌套的链接和强调文字。 */
+    body :is(.IPA, [lang$="-fonipa" i], [lang*="-fonipa-" i]) {
+        &, & * {
+            font-family: var(--hg-phonetic) !important;
+        }
     }
 
     /* 代码中的高亮节点也使用所在语言的等宽栈。 */

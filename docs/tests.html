@@ -33,7 +33,7 @@ function test(style) {
     const namespaces = new Set();
 
     for (const combination of combinations) {
-        const row = combination.filter(option => option.key !== "rogaramond");
+        const row = combination.filter(option => !["rogaramond", "ipatimes", "cyrtimes"].includes(option.key));
         const selection = Object.fromEntries(axes.map(([key], i) => [key, combination[i].key]));
         const result = render(selection, style, timestamp);
         const {filename, css, previewCss} = result;
@@ -62,12 +62,16 @@ function test(style) {
         if (selection.ja === "tsukumin") {
             assert(regular.previewCss.includes('font-weight: 500;\n    src: local("TsukuMinPr6N-D")'), "筑紫 500");
         }
+        const ipa = result.selected.ipa.useCharis, cyr = result.selected.cyrillic.useCharis;
+        assert(css.includes('"HG IPA"') === ipa && css.includes('"HG Serif IPA"') === ipa, "标记和未标记的音标");
+        assert(css.includes('"HG Serif Cyrillic"') === cyr, "西里尔字母独立选择");
+        assert(css.includes('local("Charis-SemiBoldItalic")') === (ipa || cyr), "仅在选用时注册 Charis");
         const namespace = row.map(o => o.key).join(".");
         filenames.add(filename);
         namespaces.add(namespace);
         assert(filename === row.map(o => o.short).join(".") + ".gen.user.css", filename);
         assert(css.startsWith(`/* ==UserStyle==
-@name         ${row.map(o => o.label).join(" · ")}
+@name         ${row.map(o => o.key === "ipacharis" ? "IPA Charis" : o.key === "cyrcharis" ? "西里尔 Charis" : o.label).join(" · ")}
 @namespace    ${namespace}
 @version      1700000000
 @preprocessor default
@@ -90,7 +94,7 @@ function test(style) {
             assert(definitions.has(name), filename + " " + name);
         }
     }
-    assert(combinations.length === 144 && filenames.size === 144 && namespaces.size === 144, "组合重复或缺失");
+    assert(combinations.length === 576 && filenames.size === 576 && namespaces.size === 576, "组合重复或缺失");
     const defaults = Object.fromEntries(axes.map(([key, axis]) => [key, axis.options[0].key]));
     const generate = (selection = defaults, text = style, time = timestamp) => render(selection, text, time);
     const baseline = generate();
@@ -126,7 +130,10 @@ function test(style) {
     for (const url of [host + "/", host + "/user.css-old/", "https://example.github.io/user.css/", "https://example.co.jp/"]) {
         assert(appliesTo.test(url), "应保留 " + url);
     }
-    assert(generate().filename === "sy.tm.scp.s.k.gen.user.css", "默认顺序");
+    assert(generate().filename === "sy.tm.ich.cch.scp.s.k.gen.user.css", "默认顺序");
+    const legacy = generate({...defaults, ipa: "ipatimes", cyrillic: "cyrtimes"});
+    assert(legacy.filename === "sy.tm.scp.s.k.gen.user.css", "保留原文件名");
+    assert(legacy.css.includes("@namespace    sysong.tsukumin.sourcecodepro.sans.kai\n"), "保留原命名空间");
     assert(generate(defaults, style, 0).css.includes("@version      0\n"), "零时间戳");
     for (const value of [-1, 0.5, NaN, Infinity, "1", true]) {
         rejects(() => generate(defaults, style, value), "整数秒");
@@ -145,7 +152,7 @@ try {
     const response = await fetch("./style.css");
     if (!response.ok) throw new Error("公共样式加载失败 " + response.status);
     test(await response.text());
-    output.textContent = "通过全部 144 种组合的正文 R/M、代码字体连写、英文小写缩放、元数据、字体回退、变量与非法输入检查。";
+    output.textContent = "通过全部 576 种组合的音标与西里尔字母、正文 R/M、代码字体连写、英文小写缩放、元数据、字体回退、变量与非法输入检查。";
 } catch (error) {
     output.textContent = "失败\n" + error.stack;
     throw error;

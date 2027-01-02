@@ -1,4 +1,4 @@
-import {bodyFamily, commonFamilies, lowercaseScale, matrix} from "./fonts.js";
+import {bodyFamily, charisFaces, commonFamilies, lowercaseScale, matrix} from "./fonts.js";
 
 /** @typedef {import("./fonts.js").Family} Family
  *  @typedef {Record<keyof typeof matrix, string>} Selection
@@ -106,7 +106,7 @@ function mincho(base, paired, prefix) {
 }
 
 /** @param {Profiles} profiles @param {number} scale @param {boolean} medium */
-function compose({zh, ja, en, mono, prose}, scale, medium) {
+function compose({zh, ja, en, ipa, cyrillic, mono, prose}, scale, medium) {
     const families = commonFamilies(scale, medium, en);
     function register(family) {
         if (!family) return "";
@@ -118,6 +118,12 @@ function compose({zh, ja, en, mono, prose}, scale, medium) {
         return family ? register(bodyFamily(family, medium)) : "";
     }
 
+    const charis = charisFaces(medium);
+    function scriptFont(option, alias) {
+        return option.useCharis ? register({alias, faces: charis, ranges: option.ranges}) + "," : "";
+    }
+    // 整段音标也包含普通字母、组合符和标点，因此需要不限制字符范围的字面。
+    const phonetic = ipa.useCharis ? register({alias: "HG IPA", faces: charis}) + ", " : "";
     const serifCode = !prose.ja;
     const zhVars = chinese(registerBody(zh.primary), "", "font-zh");
     if (serifCode) zhVars.push(...chinese(register(zh.code), "code-", "code-zh"));
@@ -141,6 +147,11 @@ function compose({zh, ja, en, mono, prose}, scale, medium) {
     // 在语言和标题边界重新求值，避免继承上层已经展开的字体栈。
     const variables = `:root { ${zhVars.join(" ")} }
 :root { ${jaVars.join(" ")} }
+:root {
+    --hg-font-ipa: ${scriptFont(ipa, "HG Serif IPA")};
+    --hg-font-cyrillic: ${scriptFont(cyrillic, "HG Serif Cyrillic")};
+    --hg-phonetic: ${phonetic}"Times New Roman", serif;
+}
 :root { --hg-font-mono: ${latin}, ${quote(mono.label)}, "Consolas"; }
 :root {
     --hg-code-sc: ${prefix}${sc};
@@ -207,10 +218,10 @@ export function render(selection, style, timestamp, scale, bodyWeight = "M", cod
         throw new Error("英文小写缩放比例无效");
     }
     // 使用原有字面时保留旧文件名与 Stylus 命名空间。
-    const options = Object.values(selected).filter(o => o.key !== "rogaramond");
+    const options = Object.values(selected).filter(o => !["rogaramond", "ipatimes", "cyrtimes"].includes(o.key));
     const filename = options.map(o => o.short).join(".") + ".gen.user.css";
     const header = `/* ==UserStyle==
-@name         ${options.map(o => o.label).join(" · ")}
+@name         ${options.map(o => o === selected.ipa ? "IPA " + o.label : o === selected.cyrillic ? "西里尔 " + o.label : o.label).join(" · ")}
 @namespace    ${options.map(o => o.key).join(".")}
 @version      ${timestamp}
 @preprocessor default

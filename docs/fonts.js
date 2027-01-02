@@ -139,13 +139,39 @@ function code(region, faces) {
 
 const times = ["TimesNewRomanPSMT", "Times New Roman"];
 const timesItalic = ["TimesNewRomanPS-ItalicMT", "Times New Roman Italic"];
-const cyrillic = ["U+0400-04FF"];
-const ipa = ["U+014A-014B", "U+0250-02AF", "U+02C8", "U+02CC", "U+02D0-02D1"];
+const cyrillic = ["U+0400-052F", "U+1C80-1C8A", "U+2DE0-2DFF", "U+A640-A69F", "U+1E030-1E08F"];
+// 未标记的音标只匹配专用字符。普通拉丁字母、希腊字母和组合符号由所在文本决定。
+const ipa = ["U+014A-014B", "U+0250-02AF", "U+02B0-02B8", "U+02C8", "U+02CC",
+    "U+02D0-02D1", "U+02DE", "U+02E0-02E4", "U+02E5-02E9", "U+1D00-1DBF"];
 const timesFaces = [
     face(times), face(timesItalic, 400, {italic: true}),
     face(["TimesNewRomanPS-BoldMT", "Times New Roman Bold"], 700),
     face(["TimesNewRomanPS-BoldItalicMT", "Times New Roman Bold Italic"], 700, {italic: true}),
 ];
+
+const charis = ["Regular", "Medium", "SemiBold", "Bold"].flatMap((name, i) => {
+    const full = name === "Regular" ? "Charis" : "Charis " + name;
+    const weight = 400 + i * 100;
+    return [
+        face(["Charis-" + name, full], weight),
+        face(["Charis-" + (i ? name : "") + "Italic", full + " Italic"], weight, {italic: true}),
+    ];
+});
+
+// 400 可用 Medium 代替，低于 400 仍保留 Regular 和对应的斜体。
+export function charisFaces(medium) {
+    return charis.map(f => {
+        if (!medium || (f.weight !== 400 && f.weight !== 500)) return f;
+        return face(f.local, f.weight === 400 ? [1, 399] : [400, 500], {italic: f.italic});
+    });
+}
+
+function scriptOptions(prefix, short, ranges) {
+    return [
+        {key: prefix + "charis", short: short + "ch", label: "Charis", faces: charis, ranges, useCharis: true},
+        {key: prefix + "times", short: short + "tn", label: "Times New Roman", faces: timesFaces, ranges, useCharis: false},
+    ];
+}
 
 /** @param {Family} family @param {boolean} medium */
 export function bodyFamily(family, medium) {
@@ -277,6 +303,8 @@ export const matrix = {
         {key: "rogaramond", short: "rg", label: "RoGaramond", faces: garamondFaces, render: garamond, scale: lowercaseScale.default},
         {key: "newyork", short: "ny", label: "New York", faces: newYork, render: newYorkFaces, scale: 100},
     ]},
+    ipa: {label: "国际音标（IPA）", options: scriptOptions("ipa", "i", ipa)},
+    cyrillic: {label: "西里尔字母", options: scriptOptions("cyr", "c", cyrillic)},
     mono: {label: "代码字体", options: [
         mono("sourcecodepro", "scp", "Source Code Pro"),
         mono("jbmono", "jb", "JetBrains Mono"),
